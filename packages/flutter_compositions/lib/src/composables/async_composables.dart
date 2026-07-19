@@ -324,8 +324,14 @@ Ref<AsyncValue<T>> useFuture<T>(Future<T> Function() future) {
 ///
 /// Returns a tuple of:
 /// - `status`: Reactive AsyncValue with full state (idle/loading/data/error)
-/// - `loading`: Reactive boolean indicating if operation is in progress
 /// - `refresh`: Function to manually trigger the async operation
+///
+/// Use [useAsyncValue] to split the status into `data` / `error` / `loading`
+/// refs when needed.
+///
+/// **Concurrency**: if `refresh` is called (or the watched value changes)
+/// while a previous request is still in flight, a new request is started and
+/// the previous request's result is discarded (latest-wins).
 ///
 /// Example with watch function:
 /// ```dart
@@ -333,17 +339,18 @@ Ref<AsyncValue<T>> useFuture<T>(Future<T> Function() future) {
 /// Widget Function(BuildContext) setup() {
 ///   final userId = ref(1);
 ///
-///   final (status, loading, refresh) = useAsyncData<User, int>(
+///   final (status, refresh) = useAsyncData<User, int>(
 ///     (id) => api.fetchUser(id), // Receives userId
 ///     watch: () => userId.value, // Re-executes when userId changes
 ///   );
+///   final (data, error, loading, _) = useAsyncValue(status);
 ///
 ///   return (context) => Column(
 ///     children: [
 ///       if (loading.value)
 ///         const CircularProgressIndicator()
-///       else if (status.value case AsyncData(:final value))
-///         Text('User: ${value.name}'),
+///       else if (data.value != null)
+///         Text('User: ${data.value!.name}'),
 ///       TextField(
 ///         onChanged: (value) => userId.value = int.parse(value),
 ///       ),
@@ -356,7 +363,7 @@ Ref<AsyncValue<T>> useFuture<T>(Future<T> Function() future) {
 /// ```dart
 /// @override
 /// Widget Function(BuildContext) setup() {
-///   final (status, loading, refresh) = useAsyncData<String, void>(
+///   final (status, refresh) = useAsyncData<String, void>(
 ///     (_) => fetchData(),
 ///   );
 ///
@@ -378,9 +385,10 @@ Ref<AsyncValue<T>> useFuture<T>(Future<T> Function() future) {
 /// ```dart
 /// @override
 /// Widget Function(BuildContext) setup() {
-///   final (status, loading, refresh) = useAsyncData<List<Item>, void>(
+///   final (status, refresh) = useAsyncData<List<Item>, void>(
 ///     (_) => api.fetchItems(),
 ///   );
+///   final (data, error, loading, _) = useAsyncValue(status);
 ///
 ///   return (context) => Column(
 ///     children: [
@@ -398,44 +406,50 @@ Ref<AsyncValue<T>> useFuture<T>(Future<T> Function() future) {
   Future<T> Function(W watchValue) future, {
   W Function()? watch,
 }) {
+  assert(
+    watch != null || null is W,
+    'useAsyncData: when no `watch` function is provided, the watch type `W` '
+    'must be `void` or nullable, e.g. useAsyncData<T, void>((_) => ...).',
+  );
+
   final statusRef = ref<AsyncValue<T>>(const AsyncValue.idle());
 
+  // Monotonically increasing request id. A newer request supersedes older
+  // in-flight ones: stale completions are dropped instead of new requests.
+  var requestId = 0;
+
   Future<void> refresh() async {
-    if (statusRef.value.isLoading) return; // Prevent concurrent executions
+    final id = ++requestId;
 
     statusRef.value = const AsyncValue.loading();
 
-    final watchValue = watch != null ? watch() : null as W;
+    final watchValue = (watch != null ? watch() : null) as W;
 
-    await future(watchValue).then(
-      (result) {
+    try {
+      final result = await future(watchValue);
+      if (id == requestId) {
         statusRef.value = AsyncValue.data(result);
-      },
-      onError: (Object error, StackTrace stackTrace) {
+      }
+    } on Object catch (error, stackTrace) {
+      if (id == requestId) {
         statusRef.value = AsyncValue.error(error, stackTrace);
-      },
-    );
+      }
+    }
   }
 
   // Watch the function and re-execute when it changes
   if (watch != null) {
     final watchFn = watch; // Capture to avoid shadowing
-    // Use watch API to track value changes and trigger refresh
     fw.watch(watchFn, (newVal, oldVal) {
       // Only refresh if value actually changed
-      // This prevents infinite loops when watch source is re-evaluated
       if (newVal != oldVal) {
-        // Don't await here - refresh updates statusRef asynchronously
         unawaited(refresh());
       }
     });
-
-    // Execute once on mount for initial load
-    onMounted(refresh);
-  } else {
-    // Execute once on mount if no watch function provided
-    onMounted(refresh);
   }
+
+  // Execute once on mount for initial load
+  onMounted(refresh);
 
   return (statusRef, refresh);
 }
@@ -475,10 +489,10 @@ Ref<AsyncValue<T>> useFuture<T>(Future<T> Function() future) {
 /// ```dart
 /// @override
 /// Widget Function(BuildContext) setup() {
-///   final (statusRef, loading, refresh) = useAsyncData<String>(
-///     () => api.getData(),
+///   final (statusRef, refresh) = useAsyncData<String, void>(
+///     (_) => api.getData(),
 ///   );
-///   final (data, error, status) = useAsyncValue(statusRef);
+///   final (data, error, loading, _) = useAsyncValue(statusRef);
 ///
 ///   return (context) => Column(
 ///     children: [

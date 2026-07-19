@@ -392,7 +392,9 @@ void main() {
       expect(find.textContaining('Status: AsyncError'), findsOneWidget);
     });
 
-    testWidgets('prevents concurrent executions', (tester) async {
+    testWidgets(
+        'allows new executions while a request is in flight (latest-wins)',
+        (tester) async {
       var executionCount = 0;
       final pendingExecutions = <Completer<void>>[];
 
@@ -415,21 +417,25 @@ void main() {
       await tester.tap(find.text('Refresh'));
       await tester.pump();
 
-      // Should still only be 1 execution
-      expect(executionCount, 1);
-      expect(pendingExecutions, hasLength(1));
+      // Latest-wins: each tap starts a new request even while one is
+      // already in flight, instead of being silently dropped
+      expect(executionCount, 3);
+      expect(pendingExecutions, hasLength(3));
 
+      // Completing a stale (non-latest) execution has no effect on whether
+      // further taps start new requests
       pendingExecutions.removeAt(0).complete();
       await tester.pump();
 
-      // After completion, should be able to execute again
       await tester.tap(find.text('Refresh'));
       await tester.pump();
 
-      expect(executionCount, 2);
-      expect(pendingExecutions, hasLength(1));
+      expect(executionCount, 4);
+      expect(pendingExecutions, hasLength(3));
 
-      pendingExecutions.removeAt(0).complete();
+      for (final completer in pendingExecutions) {
+        completer.complete();
+      }
       await tester.pump();
     });
   });

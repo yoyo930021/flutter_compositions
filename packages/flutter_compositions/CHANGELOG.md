@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `watch` callbacks now run untracked (matching Vue semantics): reactive reads inside the callback no longer become hidden dependencies, and read-write of the same ref inside a callback no longer causes a synchronous infinite loop.
 - `CompositionWidget` now updates its props signal before the element rebuild, removing a redundant intra-frame rebuild on every props update.
+- `useAsyncData`: changing the watched value while a request is in flight now issues a new request (latest-wins) instead of silently dropping it; stale results and errors no longer overwrite newer state.
+- `useAsyncData`: calling without `watch` and a non-nullable `W` now fails with a clear assert message instead of an obscure `CastError`.
+- `useAsyncData` / `useAsyncValue` doc examples now match the actual 2-tuple return signature.
 
 ## [0.2.5] - 2026-07-19
 
