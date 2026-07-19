@@ -178,6 +178,25 @@ void main() {
       // Controller should work without external vsync
       expect(captured!.duration, const Duration(seconds: 1));
     });
+
+    testWidgets('unmounting while animation is running does not throw',
+        (tester) async {
+      await tester.pumpWidget(
+        CompositionBuilder(
+          setup: () {
+            final (controller, _) = useAnimationController(
+              duration: const Duration(seconds: 1),
+            );
+            onMounted(controller.repeat);
+            return (context) => const SizedBox();
+          },
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+
+      await tester.pumpWidget(const SizedBox()); // unmount while animation is running
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('manageAnimation', () {

@@ -20,6 +20,12 @@ import 'package:flutter_compositions/src/framework.dart';
 /// [useAnimationController] directly which handles the ticker provider
 /// internally.
 ///
+/// **Ordering note**: when you pass this provider to
+/// [useAnimationController] via `vsync:`, call `useAnimationController`
+/// AFTER `useSingleTickerProvider` in setup, and avoid leaving the
+/// animation running at unmount, because this provider disposes its ticker
+/// in FIFO order with other `onUnmounted` callbacks.
+///
 /// Example:
 /// ```dart
 /// @override
@@ -224,7 +230,15 @@ class SingleTickerProvider implements TickerProvider {
   double upperBound = 1.0,
   AnimationBehavior animationBehavior = AnimationBehavior.normal,
 }) {
-  final tickerProvider = vsync ?? useSingleTickerProvider();
+  // When no external vsync is given, this composable owns the internal
+  // ticker provider so the controller is always disposed BEFORE its ticker.
+  // (useSingleTickerProvider would register ticker.dispose first, and
+  // onUnmounted callbacks run in FIFO order.)
+  final internalTicker = vsync == null ? SingleTickerProvider() : null;
+  if (internalTicker != null) {
+    onBuild(internalTicker.updateTickerMode);
+  }
+  final tickerProvider = vsync ?? internalTicker!;
 
   final controller = AnimationController(
     value: value,
@@ -243,10 +257,12 @@ class SingleTickerProvider implements TickerProvider {
       manageAnimation<AnimationController, double>(controller);
 
   onUnmounted(() {
-    // Stop the controller before disposing to prevent "active ticker" assertion
+    // Stop the controller before disposing to prevent "active ticker"
+    // assertion, then dispose the internal ticker last.
     controller
       ..stop(canceled: false)
       ..dispose();
+    internalTicker?.dispose();
   });
 
   return (managedController, animValue);

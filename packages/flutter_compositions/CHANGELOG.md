@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `useAsyncData`: changing the watched value while a request is in flight now issues a new request (latest-wins) instead of silently dropping it; stale results and errors no longer overwrite newer state.
 - `useAsyncData`: calling without `watch` and a non-nullable `W` now fails with a clear assert message instead of an obscure `CastError`.
 - `useAsyncData` / `useAsyncValue` doc examples now match the actual 2-tuple return signature.
+- `useAnimationController`: the internally created ticker is now disposed after the controller, fixing a debug-mode assertion when unmounting while an animation is still running.
 
 ## [0.2.5] - 2026-07-19
 
