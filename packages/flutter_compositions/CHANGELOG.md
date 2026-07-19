@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `CompositionWidget` props updates now render in the same frame instead of one frame late.
+- `CompositionWidget` now updates its props signal before the element rebuild, removing a redundant intra-frame rebuild on every props update.
 
 ## [0.2.5] - 2026-07-19
 
