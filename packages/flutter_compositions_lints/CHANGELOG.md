@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Upgraded `analyzer` to `^12.1.0`, `analysis_server_plugin` to `^0.3.14`, and `analyzer_testing` to `^0.2.5` (the latest versions compatible with Flutter 3.44.x).
+
 ## [0.2.4] - 2026-03-28
 
 ### Changed
