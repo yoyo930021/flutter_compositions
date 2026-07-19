@@ -268,11 +268,12 @@ void Function() watch<T>(
     if (isFirst) {
       isFirst = false;
       if (immediate) {
-        callback(newValue, null);
+        untracked(() => callback(newValue, null));
       }
       previousValue = newValue;
     } else {
-      callback(newValue, previousValue);
+      final oldValue = previousValue;
+      untracked(() => callback(newValue, oldValue));
       previousValue = newValue;
     }
   });
