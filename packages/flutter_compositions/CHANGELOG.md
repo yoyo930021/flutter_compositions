@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-07-19
+
 ### Changed
 
 - Upgraded development toolchain to Flutter 3.44.6 and verified compatibility with `alien_signals` 2.3.1. No functional changes.
