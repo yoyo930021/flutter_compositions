@@ -1052,13 +1052,14 @@ class _CompositionElement extends StatelessElement
 
   @override
   void update(CompositionWidget newWidget) {
-    super.update(newWidget);
-
-    // Update the widget signal to trigger reactive updates for props
-
+    // Set the signal BEFORE super.update() triggers the synchronous
+    // rebuild, so the render effect refreshes the cached widget with the
+    // new props within this frame instead of one frame late.
     if (_initialized) {
       _widgetSignal.set(newWidget);
     }
+
+    super.update(newWidget);
   }
 
   @override
