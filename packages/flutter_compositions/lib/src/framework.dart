@@ -323,7 +323,11 @@ class SetupContextImpl implements SetupContext {
 
     // Check parent contexts
 
-    return parent?.getProvided(key);
+    final parent = this.parent;
+    if (parent == null) {
+      return _providedNotFound;
+    }
+    return parent.getProvided(key);
   }
 
   @override
@@ -754,7 +758,7 @@ T inject<T>(
 
   final value = context.getProvided(key);
 
-  if (value == null) {
+  if (identical(value, _providedNotFound)) {
     // Check if a default value was provided
 
     if (defaultValue is! _NoDefaultValue) {
@@ -790,6 +794,15 @@ T inject<T>(
 class _NoDefaultValue {
   const _NoDefaultValue();
 }
+
+/// Sentinel returned by [SetupContextImpl.getProvided] when no provider
+/// exists for a key, so a legitimately provided `null` can be told apart
+/// from "not found".
+class _ProvidedNotFound {
+  const _ProvidedNotFound();
+}
+
+const _providedNotFound = _ProvidedNotFound();
 
 /// A [Widget] that uses Vue Composition API style.
 

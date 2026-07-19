@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `useAsyncData`: calling without `watch` and a non-nullable `W` now fails with a clear assert message instead of an obscure `CastError`.
 - `useAsyncData` / `useAsyncValue` doc examples now match the actual 2-tuple return signature.
 - `useAnimationController` now owns its internal ticker and disposes it after the controller, aligning teardown order with Flutter conventions (defensive improvement; the previous order was benign in current Flutter).
+- `inject` now correctly returns a legitimately provided `null` value instead of treating it as "no provider found".
 
 ### Changed
 

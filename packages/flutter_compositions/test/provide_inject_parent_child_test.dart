@@ -71,6 +71,56 @@ void main() {
       // Should correctly distinguish between two String values
       expect(find.text('Theme: dark, User: Alice'), findsOneWidget);
     });
+
+    testWidgets('provide(key, null) is distinguishable from missing provider',
+        (tester) async {
+      final key = InjectionKey<String?>('nullable-key');
+      String? injected = 'untouched';
+
+      await tester.pumpWidget(
+        CompositionBuilder(
+          setup: () {
+            provide(key, null);
+            return (context) => CompositionBuilder(
+              setup: () {
+                injected = inject(key, defaultValue: 'fallback');
+                return (c) => const SizedBox();
+              },
+            );
+          },
+        ),
+      );
+
+      // 修正前：null 被當成「未提供」而回傳 'fallback'
+      expect(injected, isNull);
+    });
+
+    testWidgets('a null provide shadows an ancestor non-null provide',
+        (tester) async {
+      final key = InjectionKey<String?>('shadow-key');
+      String? injected = 'untouched';
+
+      await tester.pumpWidget(
+        CompositionBuilder(
+          setup: () {
+            provide(key, 'ancestor-value');
+            return (context) => CompositionBuilder(
+              setup: () {
+                provide(key, null); // 子層以 null 覆蓋
+                return (c) => CompositionBuilder(
+                  setup: () {
+                    injected = inject(key, defaultValue: 'fallback');
+                    return (cc) => const SizedBox();
+                  },
+                );
+              },
+            );
+          },
+        ),
+      );
+
+      expect(injected, isNull); // 不是 'ancestor-value' 也不是 'fallback'
+    });
   });
 }
 
