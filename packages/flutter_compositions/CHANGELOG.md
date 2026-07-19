@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `useAsyncData` / `useAsyncValue` doc examples now match the actual 2-tuple return signature.
 - `useAnimationController` now owns its internal ticker and disposes it after the controller, aligning teardown order with Flutter conventions (defensive improvement; the previous order was benign in current Flutter).
 
+### Changed
+
+- Added unit test coverage for `customRef` / `CustomRef` / `ReadonlyCustomRef`, including the alien_signals 2.x re-entrance guard in `trigger()`.
+
 ## [0.2.5] - 2026-07-19
 
 ### Changed
