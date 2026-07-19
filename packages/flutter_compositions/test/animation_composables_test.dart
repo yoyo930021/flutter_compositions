@@ -181,6 +181,13 @@ void main() {
 
     testWidgets('unmounting while animation is running does not throw',
         (tester) async {
+      // Characterization test: unmounting while the animation is still running
+      // must not throw. Note: the pre-fix ordering (ticker disposed before the
+      // controller) was also benign in current Flutter — Ticker.dispose()
+      // handles active tickers gracefully and double-dispose is a no-op
+      // (SDK ticker.dart) — so this fix is a defensive ownership/ordering
+      // improvement, not a reproducible-bug fix, and this test guards the
+      // no-throw contract rather than distinguishing the orderings.
       await tester.pumpWidget(
         CompositionBuilder(
           setup: () {
