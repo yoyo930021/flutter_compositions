@@ -6,19 +6,16 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets('immediate execution resolves into state', (tester) async {
+    final completer = Completer<String>();
     late Ref<String> state;
     late ReadonlyRef<bool> isReady;
     late ReadonlyRef<bool> isLoading;
 
-    // `future` here resolves purely through async/await with no real Timer,
-    // so `await tester.pumpWidget(...)` already drains the microtask queue
-    // that completes it -- there's no pump() boundary at which the pending
-    // (pre-completion) state is observable. Assert only the settled state.
     await tester.pumpWidget(
       CompositionBuilder(
         setup: () {
           final (s, ready, loading, _, _) = useAsyncState(
-            () async => 'loaded',
+            () => completer.future,
             'initial',
           );
           state = s;
@@ -29,7 +26,14 @@ void main() {
       ),
     );
 
+    // Completer 尚未完成：loading 窗口是確定性的
+    expect(state.value, 'initial');
+    expect(isLoading.value, isTrue);
+    expect(isReady.value, isFalse);
+
+    completer.complete('loaded');
     await tester.pump();
+
     expect(state.value, 'loaded');
     expect(isReady.value, isTrue);
     expect(isLoading.value, isFalse);

@@ -569,11 +569,9 @@ useAsyncState<T>(
   }
 
   if (immediate) {
-    // Deferred to onMounted (like useAsyncData's initial refresh) so the
-    // execution starts once mounted rather than during setup().
-    onMounted(() {
-      unawaited(execute());
-    });
+    // Start during setup — a Future's completion is always asynchronous,
+    // so ref writes happen after setup returns.
+    unawaited(execute());
   }
 
   return (state, isReady, isLoading, errorRef, execute);
