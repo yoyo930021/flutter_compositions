@@ -163,8 +163,15 @@ sealed class AsyncValue<T> {
     _ => null,
   };
 
+  /// Whether the operation has finished, either with data or with an error.
+  bool get isSettled => isData || isError;
+
   /// Whether there is data or error available.
-  bool get hasData => isData || isError;
+  @Deprecated(
+    'Misleading name: this is also true on error. '
+    'Use isSettled, or isData when you mean "has data".',
+  )
+  bool get hasData => isSettled;
 }
 
 /// Idle state - no connection, no data.
@@ -515,13 +522,13 @@ Ref<AsyncValue<T>> useFuture<T>(Future<T> Function() future) {
   ReadonlyRef<T?> data,
   ReadonlyRef<Object?> error,
   ReadonlyRef<bool> loading,
-  ReadonlyRef<bool> hasData,
+  ReadonlyRef<bool> isSettled,
 )
 useAsyncValue<T>(ReadonlyRef<AsyncValue<T>> statusRef) {
   final dataRef = computed(() => statusRef.value.dataOrNull);
   final errorRef = computed(() => statusRef.value.errorOrNull);
   final loadingRef = computed(() => statusRef.value.isLoading);
-  final hasDataRef = computed(() => statusRef.value.hasData);
+  final settledRef = computed(() => statusRef.value.isSettled);
 
-  return (dataRef, errorRef, loadingRef, hasDataRef);
+  return (dataRef, errorRef, loadingRef, settledRef);
 }

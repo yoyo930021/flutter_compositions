@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `useStream` now accepts an optional `onError` callback; the old doc example that double-subscribed the stream (a `StateError` on single-subscription streams) is corrected.
+- `AsyncValue.isSettled` — true when the operation finished with data or error.
+
+### Deprecated
+
+- `AsyncValue.hasData` — misleading name (also true on error); use `isSettled` or `isData` instead. Will be removed in 0.3.0.
 
 ### Fixed
 

@@ -496,6 +496,7 @@ void main() {
       expect(value.isError, isFalse);
       expect(value.dataOrNull, 42);
       expect(value.errorOrNull, isNull);
+      // ignore: deprecated_member_use_from_same_package
       expect(value.hasData, isTrue);
     });
 
@@ -508,6 +509,7 @@ void main() {
       expect(value.isData, isFalse);
       expect(value.dataOrNull, isNull);
       expect(value.errorOrNull, 'Test error');
+      // ignore: deprecated_member_use_from_same_package
       expect(value.hasData, isTrue);
     });
 
@@ -522,6 +524,13 @@ void main() {
       };
 
       expect(result, 'data: 42');
+    });
+
+    test('isSettled is true for data and error, false otherwise', () {
+      expect(const AsyncValue<int>.idle().isSettled, isFalse);
+      expect(const AsyncValue<int>.loading().isSettled, isFalse);
+      expect(const AsyncValue<int>.data(1).isSettled, isTrue);
+      expect(AsyncValue<int>.error(StateError('x')).isSettled, isTrue);
     });
   });
 }
