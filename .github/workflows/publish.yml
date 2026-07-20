@@ -51,13 +51,33 @@ jobs:
 
       - name: Publish flutter_compositions
         working-directory: packages/flutter_compositions
-        continue-on-error: true  # Skip if version already exists on pub.dev
-        run: dart pub publish --force
+        run: |
+          set +e
+          output=$(dart pub publish --force 2>&1)
+          status=$?
+          echo "$output"
+          if [ $status -ne 0 ]; then
+            if echo "$output" | grep -qiE "already exists|has already been published"; then
+              echo "::notice::Version already published; skipping."
+            else
+              exit $status
+            fi
+          fi
 
       - name: Publish flutter_compositions_lints
         working-directory: packages/flutter_compositions_lints
-        continue-on-error: true  # Skip if version already exists on pub.dev
-        run: dart pub publish --force
+        run: |
+          set +e
+          output=$(dart pub publish --force 2>&1)
+          status=$?
+          echo "$output"
+          if [ $status -ne 0 ]; then
+            if echo "$output" | grep -qiE "already exists|has already been published"; then
+              echo "::notice::Version already published; skipping."
+            else
+              exit $status
+            fi
+          fi
 
   # Create a GitHub release with CHANGELOG content
   create-release:
