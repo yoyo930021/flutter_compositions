@@ -239,7 +239,7 @@ class _CompositionBuilderElement extends StatelessElement
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_initialized) {
-      _setupContext.triggerBuild(this);
+      _setupContext.notifyDependenciesChanged();
     }
   }
 

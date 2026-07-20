@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hot reload now clears previously provided values, so `provide()` calls removed during hot reload no longer leave stale injections. This also fixes the ordering of `reassemble()`: an element now re-runs its own `setup()` (refreshing `provide()`s) before its descendants re-run theirs, so descendants no longer observe a stale provided value for one reassemble cycle.
 - Changing a `ref` or `hotReloadableContainer` type during hot reload no longer throws a `CastError`; the stored value is safely discarded and the new initial value is used; hot-reloadables newly added during a reload correctly use their initial value, and a genuinely stored null is preserved for nullable refs.
 - `manageListenable` / `manageChangeNotifier` (and composables built on them such as `useController`) no longer accumulate duplicate listeners on hot reload.
+- Reading InheritedWidgets (`Theme.of(context)`, `MediaQuery.of(context)`, ...) directly in the builder function now correctly rebuilds when the inherited value changes. `setup()` still runs exactly once.
 
 ### Changed
 

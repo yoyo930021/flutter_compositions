@@ -269,6 +269,12 @@ class SetupContextImpl implements SetupContext {
 
   bool _isInitialized = false;
 
+  /// Bumped by [notifyDependenciesChanged] so the render effect re-runs the
+  /// builder when InheritedWidget dependencies of the element change.
+  signals.WritableSignal<int>? _dependenciesSignal;
+
+  int _dependenciesVersion = 0;
+
   /// Helper method to add a hot-reloadable value entry
 
   /// Called from compositions.dart (part file) for signal registration
@@ -357,7 +363,14 @@ class SetupContextImpl implements SetupContext {
 
     // The builder function re-runs when reactive dependencies change
 
+    _dependenciesSignal ??= signals.signal(0);
+    final dependenciesSignal = _dependenciesSignal!;
+
     _renderEffect = signals.effect(() {
+      // Track InheritedWidget dependency changes so builders that read
+      // context (Theme.of, MediaQuery.of, ...) stay up to date.
+      dependenciesSignal.call();
+
       // Trigger build callbacks before builder execution
 
       triggerBuild(context);
@@ -475,6 +488,15 @@ class SetupContextImpl implements SetupContext {
   void disposeRenderEffect() {
     _renderEffect?.call();
     _renderEffect = null;
+  }
+
+  /// Notifies the render effect that InheritedWidget dependencies changed.
+  ///
+  /// Called from the element's didChangeDependencies. The render effect
+  /// re-runs the builder (and onBuild callbacks) with fresh context values;
+  /// setup() is never re-executed.
+  void notifyDependenciesChanged() {
+    _dependenciesSignal?.set(++_dependenciesVersion);
   }
 
   @override
@@ -1116,10 +1138,10 @@ class _CompositionElement extends StatelessElement
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    // Trigger build callbacks when InheritedWidget dependencies change.
-
+    // Re-run the builder (which also triggers build callbacks) when
+    // InheritedWidget dependencies change.
     if (_initialized) {
-      _setupContext.triggerBuild(this);
+      _setupContext.notifyDependenciesChanged();
     }
   }
 
