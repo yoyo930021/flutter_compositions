@@ -28,14 +28,11 @@ import 'package:flutter_compositions/src/framework.dart' as fw;
 /// ```dart
 /// @override
 /// Widget Function(BuildContext) setup() {
-///   final stream = fetchDataStream();
-///   final data = useStream<String?>(stream, initialValue: null);
 ///   final error = ref<Object?>(null);
-///
-///   // Handle errors
-///   stream.listen(
-///     (_) {},
-///     onError: (e) => error.value = e,
+///   final data = useStream<String?>(
+///     fetchDataStream(),
+///     initialValue: null,
+///     onError: (e, s) => error.value = e,
 ///   );
 ///
 ///   return (context) {
@@ -46,7 +43,11 @@ import 'package:flutter_compositions/src/framework.dart' as fw;
 ///   };
 /// }
 /// ```
-Ref<T> useStream<T>(Stream<T> stream, {required T initialValue}) {
+Ref<T> useStream<T>(
+  Stream<T> stream, {
+  required T initialValue,
+  void Function(Object error, StackTrace stackTrace)? onError,
+}) {
   final value = ref<T>(initialValue);
 
   late StreamSubscription<T> subscription;
@@ -56,7 +57,9 @@ Ref<T> useStream<T>(Stream<T> stream, {required T initialValue}) {
     (newValue) {
       value.value = newValue;
     },
-    // Errors are not handled here - use watch() or listen separately for errors
+    // When [onError] is null, errors propagate to the zone unchanged
+    // (same behavior as before this parameter existed).
+    onError: onError,
   );
 
   // Cancel subscription on unmount

@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `useStream` now accepts an optional `onError` callback; the old doc example that double-subscribed the stream (a `StateError` on single-subscription streams) is corrected.
+
 ### Fixed
 
 - `watch` callbacks now run untracked (matching Vue semantics): reactive reads inside the callback no longer become hidden dependencies, and read-write of the same ref inside a callback no longer causes a synchronous infinite loop.

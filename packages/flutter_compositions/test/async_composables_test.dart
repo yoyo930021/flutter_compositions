@@ -93,6 +93,30 @@ void main() {
       await tester.pump();
       expect(find.text('Count: 2'), findsOneWidget);
     });
+
+    testWidgets('useStream forwards errors to onError', (tester) async {
+      final controller = StreamController<int>();
+      Object? received;
+
+      await tester.pumpWidget(
+        CompositionBuilder(
+          setup: () {
+            useStream<int>(
+              controller.stream,
+              initialValue: 0,
+              onError: (error, stackTrace) => received = error,
+            );
+            return (context) => const SizedBox();
+          },
+        ),
+      );
+
+      controller.addError(StateError('boom'));
+      await tester.pump();
+
+      expect(received, isA<StateError>());
+      await controller.close();
+    });
   });
 
   group('useStreamController', () {
