@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `useAsyncData` / `useAsyncValue` doc examples now match the actual 2-tuple return signature.
 - `useAnimationController` now owns its internal ticker and disposes it after the controller, aligning teardown order with Flutter conventions (defensive improvement; the previous order was benign in current Flutter).
 - `inject` now correctly returns a legitimately provided `null` value instead of treating it as "no provider found".
+- Hot reload no longer leaks the previous render effect (which caused double builder execution and racy cached widgets after reassemble).
+- Hot reload now clears previously provided values, so `provide()` calls removed during hot reload no longer leave stale injections. This also fixes the ordering of `reassemble()`: an element now re-runs its own `setup()` (refreshing `provide()`s) before its descendants re-run theirs, so descendants no longer observe a stale provided value for one reassemble cycle.
 
 ### Changed
 

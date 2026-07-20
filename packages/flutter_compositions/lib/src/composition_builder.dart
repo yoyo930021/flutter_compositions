@@ -265,19 +265,27 @@ class _CompositionBuilderElement extends StatelessElement
 
   @override
   void reassemble() {
-    super.reassemble();
+    // Re-run setup (and refresh provided values) before recursing into
+    // children via super.reassemble(): Element.reassemble() visits children
+    // first, so descendants would otherwise re-run their setup() — and see
+    // this element's `_provided` — before this element's own provide() calls
+    // have been replayed, observing stale values for one reassemble cycle.
     if (_initialized) {
       _reassembleSetupContext();
     }
+
+    super.reassemble();
   }
 
   void _reassembleSetupContext() {
     _setupContext
       ..previousHotReloadableValues = _captureHotReloadableValues()
       ..resetHotReload()
+      ..disposeRenderEffect()
       ..effectScope?.call()
       ..clearCallbacks()
       ..clearHotReloadables()
+      ..clearProvided()
       ..clearCache();
 
     runWithSetupContext(_setupContext, () {

@@ -414,6 +414,12 @@ class SetupContextImpl implements SetupContext {
     _hotReloadables.clear();
   }
 
+  /// Clears all provided values (used for hot reload, so removed provide()
+  /// calls do not leave stale values behind).
+  void clearProvided() {
+    _provided.clear();
+  }
+
   @override
   void triggerMounted() {
     for (final callback in _mountedCallbacks) {
@@ -1111,11 +1117,16 @@ class _CompositionElement extends StatelessElement
 
   @override
   void reassemble() {
-    super.reassemble();
-
+    // Re-run setup (and refresh provided values) before recursing into
+    // children via super.reassemble(): Element.reassemble() visits children
+    // first, so descendants would otherwise re-run their setup() — and see
+    // this element's `_provided` — before this element's own provide() calls
+    // have been replayed, observing stale values for one reassemble cycle.
     if (_initialized) {
       _reassembleSetupContext();
     }
+
+    super.reassemble();
   }
 
   /// Handles hot reload by re-running setup
@@ -1126,9 +1137,11 @@ class _CompositionElement extends StatelessElement
     _setupContext
       ..previousHotReloadableValues = _captureHotReloadableValues()
       ..resetHotReload()
+      ..disposeRenderEffect()
       ..effectScope?.call()
       ..clearCallbacks()
       ..clearHotReloadables()
+      ..clearProvided()
       ..clearCache();
 
     // Re-run setup to get new builder using the registry

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_compositions/flutter_compositions.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -97,6 +99,80 @@ void main() {
       expect(find.text('Doubled: 20'), findsOneWidget);
     });
   });
+
+  group('Hot Reload Cleanup', () {
+    testWidgets('reassemble disposes the old render effect', (tester) async {
+      _BuilderRunCounter.builderRuns = 0;
+
+      await tester.pumpWidget(const _BuilderRunCounter(text: 'A'));
+      // `AutomatedTestWidgetsFlutterBinding.reassembleApplication()` awaits
+      // `endOfFrame`, which only resolves once another frame is pumped. It
+      // must not be awaited directly here (it would deadlock); this mirrors
+      // the pattern Flutter's own test suite uses, e.g.
+      // `packages/flutter/test/widgets/shadow_test.dart`.
+      unawaited(tester.binding.reassembleApplication());
+      await tester.pump();
+
+      final runsBeforeUpdate = _BuilderRunCounter.builderRuns;
+
+      await tester.pumpWidget(const _BuilderRunCounter(text: 'B'));
+
+      // 修正前：舊 + 新兩個 render effect 都訂閱 _widgetSignal，各執行一次 => +2
+      expect(_BuilderRunCounter.builderRuns - runsBeforeUpdate, 1);
+      expect(find.text('B'), findsOneWidget);
+    });
+
+    testWidgets('reassemble clears stale provided values', (tester) async {
+      final key = InjectionKey<String>('reassemble-provided');
+      var provideIt = true;
+      String? injected;
+
+      await tester.pumpWidget(
+        CompositionBuilder(
+          setup: () {
+            if (provideIt) {
+              provide(key, 'stale');
+            }
+            return (context) => CompositionBuilder(
+              setup: () {
+                injected = inject(key, defaultValue: 'missing');
+                return (c) => const SizedBox();
+              },
+            );
+          },
+        ),
+      );
+      expect(injected, 'stale');
+
+      provideIt = false; // 模擬 hot reload 移除了 provide
+      // `AutomatedTestWidgetsFlutterBinding.reassembleApplication()` awaits
+      // `endOfFrame`, which only resolves once another frame is pumped. It
+      // must not be awaited directly here (it would deadlock); this mirrors
+      // the pattern Flutter's own test suite uses, e.g.
+      // `packages/flutter/test/widgets/shadow_test.dart`.
+      unawaited(tester.binding.reassembleApplication());
+      await tester.pump();
+
+      expect(injected, 'missing'); // 修正前：殘留 'stale'
+    });
+  });
+}
+
+class _BuilderRunCounter extends CompositionWidget {
+  const _BuilderRunCounter({super.key, required this.text});
+
+  final String text;
+
+  static int builderRuns = 0;
+
+  @override
+  Widget Function(BuildContext) setup() {
+    final props = widget();
+    return (context) {
+      builderRuns++;
+      return Text(props.value.text, textDirection: TextDirection.ltr);
+    };
+  }
 }
 
 class TestCounter extends CompositionWidget {
