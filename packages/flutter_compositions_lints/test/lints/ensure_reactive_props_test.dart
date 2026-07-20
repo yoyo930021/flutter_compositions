@@ -93,4 +93,36 @@ class MyWidget extends CompositionWidget {
       [lint(207, 6)],
     );
   }
+
+  Future<void> test_staticField_noDiagnostic() async {
+    await assertNoDiagnostics('''
+import 'package:flutter_compositions/flutter_compositions.dart';
+
+class MyWidget extends CompositionWidget {
+  static const double kPadding = 8.0;
+
+  @override
+  Widget Function(BuildContext) setup() {
+    final padding = kPadding;
+    return (context) => Widget();
+  }
+}
+''');
+  }
+
+  Future<void> test_computedGetter_noDiagnostic() async {
+    await assertNoDiagnostics('''
+import 'package:flutter_compositions/flutter_compositions.dart';
+
+class MyWidget extends CompositionWidget {
+  String get label => 'hello';
+
+  @override
+  Widget Function(BuildContext) setup() {
+    final text = label;
+    return (context) => Widget();
+  }
+}
+''');
+  }
 }

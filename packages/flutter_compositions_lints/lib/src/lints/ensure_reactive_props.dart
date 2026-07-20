@@ -135,7 +135,9 @@ class _PropertyAccessVisitor extends RecursiveAstVisitor<void> {
     if (element is PropertyAccessorElement) {
       element = element.variable;
     }
-    if (element is FieldElement) {
+    if (element is FieldElement &&
+        !element.isStatic &&
+        element.isOriginDeclaration) {
       // Check if it's a field of the current widget class
       final enclosingClass = element.enclosingElement;
       final currentClass = setupMethod.thisOrAncestorOfType<ClassDeclaration>();

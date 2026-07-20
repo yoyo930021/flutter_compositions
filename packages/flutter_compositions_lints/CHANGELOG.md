@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `flutter_compositions_no_logic_in_builder` / `flutter_compositions_prefer_raw_controller` now also check builder functions returned from nested control flow (e.g. inside `if`) and expression-bodied `setup()`.
 - `flutter_compositions_prefer_raw_controller` now recognizes more controller parameter names (`pageController`, `tabController`, `textEditingController`, `transformationController`, `searchController`).
 - `flutter_compositions_ensure_reactive_props` uses a type-safe field-element check instead of comparing `ElementKind.toString()`, and now correctly flags bare (non-`this.`-prefixed) field accesses, which the string-based check silently missed.
+- `flutter_compositions_ensure_reactive_props` no longer flags `static` fields or computed getters (e.g. `String get label => ...`) as non-reactive prop access — only genuine instance fields declared on the widget are props.
 
 ### Changed
 
