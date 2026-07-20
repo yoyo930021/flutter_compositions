@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `flutter_compositions_no_conditional_composition` no longer analyzes unrelated top-level or local functions named `setup`.
 - All rules now recognize widgets that extend `CompositionWidget` indirectly through an intermediate base class.
+- `flutter_compositions_shallow_reactivity` now checks the target's static type, eliminating false positives on `ValueNotifier.value`, `Animation.value`, and other non-ref `.value` accessors.
+- `flutter_compositions_shallow_reactivity` now detects mutations through nested chains (`ref.value.a.b = x`, `ref.value.items.add(...)`), which were previously missed entirely.
+- `flutter_compositions_shallow_reactivity` now also flags `Set.removeAll` / `Set.retainAll`.
 
 ### Changed
 
