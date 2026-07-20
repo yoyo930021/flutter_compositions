@@ -55,6 +55,54 @@ final reactiveController = manageChangeNotifier(controller);
 | **Use Case** | New controllers for this widget | Integrate existing objects |
 | **Example** | `useScrollController()` | `manageValueListenable(existing)` |
 
+## Full Composables Index
+
+Every composable exported by `flutter_compositions`, grouped by category. Entries documented in detail below link to their section; others link to their dedicated guide page.
+
+### Controllers
+
+- [`useController`](#usecontroller) — wrap any self-created `ChangeNotifier` with hot-reload support and auto-dispose
+- [`useScrollController`](#usescrollcontroller) — `ScrollController` with auto-dispose and reactive tracking
+- [`usePageController`](#usepagecontroller) — `PageController` with auto-dispose and reactive tracking
+- [`useFocusNode`](#usefocusnode) — `FocusNode` with auto-dispose and reactive tracking
+- [`useTextEditingController`](#usetexteditingcontroller) — returns `(controller, text, value)` with writable reactive refs
+- `useSearchController` — `SearchController` with auto-dispose, built on `useController`
+
+### Animations
+
+See the [Animations guide](./animations.md) for full examples.
+
+- `useAnimationController` — `AnimationController` with an internal ticker and auto-dispose
+- `useSingleTickerProvider` — low-level `TickerProvider` for custom animation setups
+- `manageAnimation` — reactive ref for any existing `Animation`
+
+### Async
+
+See the [Async Operations guide](./async-operations.md) for full examples.
+
+- `useFuture` — track a `Future` as a reactive `AsyncValue`
+- `useAsyncData` — watch-driven async data fetching with manual refresh
+- `useAsyncValue` — split an `AsyncValue` ref into `data`/`error`/`loading` refs
+- `useStream` — track a `Stream`'s latest value
+- `useStreamController` — `StreamController` with auto-close
+
+### Framework & context
+
+- [`useContext`](#usecontext) — reactive ref to the `BuildContext`, for imperative APIs
+- `useAppLifecycleState` — reactive `AppLifecycleState` of the app
+- [`useContextRef`](#inheritedwidget-composables) — reactive ref for any context-derived value, with equality check
+- [`useMediaQuery`](#usemediaquery) / [`useMediaQueryInfo`](#usemediaqueryinfo) — reactive `MediaQueryData` / size+orientation
+- [`useTheme`](#usetheme) — reactive `ThemeData`
+- [`useLocale`](#uselocale) — reactive `Locale`
+- [`usePlatformBrightness`](#useplatformbrightness) — reactive platform brightness
+- [`useTextScale`](#usetextscale) — reactive `TextScaler`
+
+### Listenable helpers
+
+- `manageListenable` — reactive tracking for any `Listenable` (no dispose)
+- `manageChangeNotifier` — reactive tracking with auto-dispose for a `ChangeNotifier`
+- [`manageValueListenable`](#managevaluelistenable) — returns `(listenable, value)` with a reactive value ref
+
 ## `useController`
 
 A generic composable for creating any `ChangeNotifier` with hot-reload support and automatic lifecycle management. It combines `hotReloadableContainer` (for preserving state across hot reloads) with `manageChangeNotifier` (for reactive tracking and auto-disposal).

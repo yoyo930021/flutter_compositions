@@ -179,7 +179,7 @@ Conditional composition API calls can cause:
 - Reactivity: `ref`, `computed`, `writableComputed`, `customRef`, `watch`, `watchEffect`
 - Lifecycle: `onMounted`, `onUnmounted`
 - Dependency injection: `provide`, `inject`
-- Controllers: `useController`, `useScrollController`, `usePageController`, `useFocusNode`, `useTextEditingController`, `useValueNotifier`, `useAnimationController`, `manageListenable`, `manageValueListenable`
+- Controllers: `useController`, `useScrollController`, `usePageController`, `useFocusNode`, `useTextEditingController`, `useAnimationController`, `manageListenable`, `manageValueListenable`
 
 #### Examples
 

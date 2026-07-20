@@ -138,7 +138,7 @@ Ensures composition API calls are not placed inside conditionals or loops. Simil
 - Reactivity: `ref`, `computed`, `writableComputed`, `customRef`, `watch`, `watchEffect`
 - Lifecycle: `onMounted`, `onUnmounted`
 - Dependency injection: `provide`, `inject`
-- Controllers: `useController`, `useScrollController`, `usePageController`, `useFocusNode`, `useTextEditingController`, `useValueNotifier`, `useAnimationController`, etc.
+- Controllers: `useController`, `useScrollController`, `usePageController`, `useFocusNode`, `useTextEditingController`, `manageValueListenable`, `useAnimationController`, etc.
 
 ```dart
 // ❌ Bad - conditional composition
