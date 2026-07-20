@@ -44,11 +44,20 @@ ReadonlyRef<T> manageListenable<T extends Listenable>(T listenable) {
     custom.trigger(); // Manually trigger when listenable notifies
   }
 
+  void detach() {
+    listenable.removeListener(listener);
+  }
+
   listenable.addListener(listener);
 
-  onUnmounted(() {
-    listenable.removeListener(listener);
-  });
+  onUnmounted(detach);
+
+  // Hot reload re-runs setup() and re-attaches a listener; detach the stale
+  // one first so listeners don't accumulate on hot-reload-preserved objects.
+  final context = getCurrentSetupContext();
+  if (context is SetupContextImpl) {
+    context.addReassembleCleanup(detach);
+  }
 
   return custom;
 }
@@ -91,13 +100,21 @@ ReadonlyRef<T> manageChangeNotifier<T extends ChangeNotifier>(T notifier) {
     custom.trigger();
   }
 
+  void detach() {
+    notifier.removeListener(listener);
+  }
+
   notifier.addListener(listener);
 
   onUnmounted(() {
-    notifier
-      ..removeListener(listener)
-      ..dispose();
+    detach();
+    notifier.dispose();
   });
+
+  final context = getCurrentSetupContext();
+  if (context is SetupContextImpl) {
+    context.addReassembleCleanup(detach);
+  }
 
   return custom;
 }

@@ -282,6 +282,7 @@ class _CompositionBuilderElement extends StatelessElement
       ..previousHotReloadableValues = _captureHotReloadableValues()
       ..resetHotReload()
       ..disposeRenderEffect()
+      ..runReassembleCleanups()
       ..effectScope?.call()
       ..clearCallbacks()
       ..clearHotReloadables()

@@ -233,6 +233,8 @@ class SetupContextImpl implements SetupContext {
 
   final List<void Function(BuildContext)> _buildCallbacks = [];
 
+  final List<VoidCallback> _reassembleCleanups = [];
+
   /// Effect scope for managing reactive effects (package-private)
 
   signals.EffectScope? effectScope;
@@ -417,6 +419,24 @@ class SetupContextImpl implements SetupContext {
     _buildCallbacks.clear();
   }
 
+  /// Registers [callback] to run right before setup() is re-executed during
+  /// hot reload (reassemble).
+  ///
+  /// Used by composables that imperatively attach listeners to objects that
+  /// survive hot reload (e.g. contents of [hotReloadableContainer]), so the
+  /// stale listener from the previous setup() run is detached first.
+  void addReassembleCleanup(VoidCallback callback) {
+    _reassembleCleanups.add(callback);
+  }
+
+  /// Runs and clears all reassemble cleanups (used for hot reload).
+  void runReassembleCleanups() {
+    for (final callback in _reassembleCleanups) {
+      callback();
+    }
+    _reassembleCleanups.clear();
+  }
+
   /// Clears all hot-reloadables (used for hot reload)
 
   void clearHotReloadables() {
@@ -476,6 +496,8 @@ class SetupContextImpl implements SetupContext {
     _unmountedCallbacks.clear();
 
     _buildCallbacks.clear();
+
+    _reassembleCleanups.clear();
   }
 }
 
@@ -1147,6 +1169,7 @@ class _CompositionElement extends StatelessElement
       ..previousHotReloadableValues = _captureHotReloadableValues()
       ..resetHotReload()
       ..disposeRenderEffect()
+      ..runReassembleCleanups()
       ..effectScope?.call()
       ..clearCallbacks()
       ..clearHotReloadables()

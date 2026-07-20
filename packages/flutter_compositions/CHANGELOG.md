@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hot reload no longer leaks the previous render effect (which caused double builder execution and racy cached widgets after reassemble).
 - Hot reload now clears previously provided values, so `provide()` calls removed during hot reload no longer leave stale injections. This also fixes the ordering of `reassemble()`: an element now re-runs its own `setup()` (refreshing `provide()`s) before its descendants re-run theirs, so descendants no longer observe a stale provided value for one reassemble cycle.
 - Changing a `ref` or `hotReloadableContainer` type during hot reload no longer throws a `CastError`; the stored value is safely discarded and the new initial value is used; hot-reloadables newly added during a reload correctly use their initial value, and a genuinely stored null is preserved for nullable refs.
+- `manageListenable` / `manageChangeNotifier` (and composables built on them such as `useController`) no longer accumulate duplicate listeners on hot reload.
 
 ### Changed
 
