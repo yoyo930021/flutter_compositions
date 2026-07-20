@@ -190,6 +190,55 @@ void main() {
       expect(currentValue, 'fresh');
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('a ref newly added during hot reload uses its initial value', (
+      tester,
+    ) async {
+      var includeSecond = false;
+      Object? secondValue = 'unset';
+
+      await tester.pumpWidget(
+        CompositionBuilder(
+          setup: () {
+            ref(0);
+            if (includeSecond) {
+              secondValue = ref<bool?>(true).value;
+            }
+            return (context) => const SizedBox();
+          },
+        ),
+      );
+
+      includeSecond = true; // 模擬 hot reload 在既有 refs 之後新增了一個 ref
+      unawaited(tester.binding.reassembleApplication());
+      await tester.pump();
+
+      // 缺鍵（新 index）不得被當成「存了 null」而覆蓋 initialValue
+      expect(secondValue, isTrue);
+    });
+
+    testWidgets('a genuinely stored null is preserved across hot reload', (
+      tester,
+    ) async {
+      // Characterization：nullable ref 真正持有的 null 是合法狀態，
+      // hot reload 應保留它，而非重設回 initialValue。
+      late Ref<String?> nullable;
+
+      await tester.pumpWidget(
+        CompositionBuilder(
+          setup: () {
+            nullable = ref<String?>('start');
+            return (context) => const SizedBox();
+          },
+        ),
+      );
+
+      nullable.value = null;
+      unawaited(tester.binding.reassembleApplication());
+      await tester.pump();
+
+      expect(nullable.raw, isNull);
+    });
   });
 }
 

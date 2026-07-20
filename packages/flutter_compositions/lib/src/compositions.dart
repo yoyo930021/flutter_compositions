@@ -105,12 +105,25 @@ class Ref<T> implements WritableRef<T> {
 Ref<T> ref<T>(T initialValue, {String? debugLabel}) {
   final setupContext = getCurrentSetupContext();
 
-  final storedValue = setupContext
-      ?.previousHotReloadableValues?[setupContext.hotReloadableIndex];
+  // Distinguish "no stored value at this index" (a hot-reloadable newly
+  // added during a hot-reload session) from "stored value is null" (a
+  // nullable ref legitimately holding null) — a plain map lookup cannot
+  // tell them apart.
+  final hasStored =
+      setupContext?.previousHotReloadableValues?.containsKey(
+        setupContext.hotReloadableIndex,
+      ) ??
+      false;
+  final storedValue = hasStored
+      ? setupContext!.previousHotReloadableValues![setupContext
+            .hotReloadableIndex]
+      : null;
 
   // Use `is T` instead of a cast: if the ref's type changed during hot
   // reload, fall back to the new initial value instead of throwing.
-  final refInstance = Ref<T>(storedValue is T ? storedValue : initialValue);
+  final refInstance = Ref<T>(
+    hasStored && storedValue is T ? storedValue : initialValue,
+  );
 
   // Register the signal for hot reload preservation if in setup context
   setupContext?.addHotReloadable(

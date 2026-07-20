@@ -65,12 +65,18 @@ T hotReloadableContainer<T>(
     'CompositionWidget or CompositionBuilder',
   );
 
-  final storedValue =
-      context!.previousHotReloadableValues?[context.hotReloadableIndex];
+  final hasStored =
+      context!.previousHotReloadableValues?.containsKey(
+        context.hotReloadableIndex,
+      ) ??
+      false;
+  final storedValue = hasStored
+      ? context.previousHotReloadableValues![context.hotReloadableIndex]
+      : null;
 
   // Use `is T` instead of a cast: if the container's type changed during
   // hot reload, recreate instead of throwing.
-  final value = storedValue is T ? storedValue : createFn();
+  final value = hasStored && storedValue is T ? storedValue : createFn();
 
   context.addHotReloadable(
     _HotReloadableContainer<T>(
