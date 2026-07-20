@@ -198,9 +198,20 @@ Ref<AppLifecycleState> useAppLifecycleState() {
 
   WidgetsBinding.instance.addObserver(observer);
 
-  onUnmounted(() {
+  void removeObserver() {
     WidgetsBinding.instance.removeObserver(observer);
-  });
+  }
+
+  onUnmounted(removeObserver);
+
+  // Hot reload re-runs setup() and registers a fresh observer; detach the
+  // stale one first so observers don't accumulate (same pattern as
+  // manageListenable — see hot_reload_listener_leak_test.dart for the
+  // shared mechanism's regression coverage).
+  final context = getCurrentSetupContext();
+  if (context is SetupContextImpl) {
+    context.addReassembleCleanup(removeObserver);
+  }
 
   return lifecycleState;
 }

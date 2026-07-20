@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_compositions/flutter_compositions.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -209,6 +211,33 @@ void main() {
       // Verify all states were captured
       expect(capturedStates, containsAll(testStates));
       expect(capturedStates.length, greaterThanOrEqualTo(testStates.length));
+    });
+
+    testWidgets('lifecycle updates still arrive after hot reload',
+        (tester) async {
+      late Ref<AppLifecycleState> state;
+
+      await tester.pumpWidget(
+        CompositionBuilder(
+          setup: () {
+            state = useAppLifecycleState();
+            return (context) => const SizedBox();
+          },
+        ),
+      );
+
+      unawaited(tester.binding.reassembleApplication());
+      await tester.pump();
+
+      tester.binding
+          .handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+      expect(state.value, AppLifecycleState.paused);
+
+      tester.binding
+          .handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(state.value, AppLifecycleState.resumed);
     });
   });
 }

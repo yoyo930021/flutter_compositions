@@ -305,8 +305,7 @@ class UserCard extends CompositionWidget {
 
 ### Hot Reload 行為
 
-- Setup **不會**在 hot reload 時重新執行（設計如此）
-- State（refs）被保留
+- Setup 會在 hot reload（reassemble）時重新執行；狀態（refs）透過位置對應保留
 - Computed 值重新計算
 - Watch effects 保持活躍
 
