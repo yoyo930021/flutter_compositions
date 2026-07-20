@@ -3,6 +3,7 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/src/dart/error/lint_codes.dart';
 import 'package:flutter_compositions_lints/src/utils/setup_utils.dart';
 
@@ -74,7 +75,7 @@ class _Visitor extends SimpleAstVisitor<void> {
 
     // Report controllers without disposal
     for (final controller in bodyVisitor.controllers) {
-      final variableName = (controller as VariableDeclaration).name.lexeme;
+      final variableName = controller.name.lexeme;
       if (!bodyVisitor.disposedControllers.contains(variableName) &&
           !bodyVisitor.useHelperControllers.contains(variableName)) {
         rule.reportAtNode(controller);
@@ -87,7 +88,7 @@ class _ControllerVisitor extends RecursiveAstVisitor<void> {
   _ControllerVisitor(this.rule);
 
   final ControllerLifecycle rule;
-  final List<AstNode> controllers = [];
+  final List<VariableDeclaration> controllers = [];
   final Set<String> disposedControllers = {};
   final Set<String> useHelperControllers = {};
 
@@ -95,15 +96,10 @@ class _ControllerVisitor extends RecursiveAstVisitor<void> {
   void visitVariableDeclaration(VariableDeclaration node) {
     final initializer = node.initializer;
 
-    // Check for controller instantiation
-    if (initializer is InstanceCreationExpression) {
-      final type = initializer.staticType;
-      if (type != null &&
-          ControllerLifecycle.controllerTypes.any(
-            (ct) => type.toString().startsWith(ct),
-          )) {
-        controllers.add(node);
-      }
+    // Check for controller instantiation (including subclasses)
+    if (initializer is InstanceCreationExpression &&
+        _isControllerType(initializer.staticType)) {
+      controllers.add(node);
     }
 
     // Check for use* helper calls
@@ -119,6 +115,19 @@ class _ControllerVisitor extends RecursiveAstVisitor<void> {
     }
 
     super.visitVariableDeclaration(node);
+  }
+
+  /// Whether [type] (or any of its supertypes) is a known controller type.
+  static bool _isControllerType(DartType? type) {
+    if (type is! InterfaceType) return false;
+
+    bool matches(String? name) =>
+        name != null && ControllerLifecycle.controllerTypes.contains(name);
+
+    if (matches(type.element.name)) return true;
+    return type.element.allSupertypes.any(
+      (supertype) => matches(supertype.element.name),
+    );
   }
 
   @override

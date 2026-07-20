@@ -85,4 +85,51 @@ class MyWidget extends CompositionWidget {
 }
 ''');
   }
+
+  Future<void> test_controllerSubclass() async {
+    await assertDiagnostics(
+      '''
+import 'package:flutter_compositions/flutter_compositions.dart';
+import 'package:flutter/widgets.dart';
+
+class MyScrollController extends ScrollController {}
+
+class MyWidget extends CompositionWidget {
+  @override
+  Widget Function(BuildContext) setup() {
+    final controller = MyScrollController();
+    return (context) => Widget();
+  }
+}
+''',
+      [lint(266, 33)],
+    );
+  }
+
+  Future<void> test_lookalikeTypeName_noDiagnostic() async {
+    // 名稱以 ScrollController 開頭但不是 controller —— 不得誤報
+    await assertNoDiagnostics('''
+import 'package:flutter_compositions/flutter_compositions.dart';
+
+class ScrollControllerConfig {}
+
+class MyWidget extends CompositionWidget {
+  @override
+  Widget Function(BuildContext) setup() {
+    final config = ScrollControllerConfig();
+    return (context) => Widget();
+  }
+}
+''');
+  }
+
+  Future<void> test_nonCompositionWidget_noDiagnostic() async {
+    await assertNoDiagnostics('''
+class OtherClass {
+  void setup() {
+    final controller = Object();
+  }
+}
+''');
+  }
 }
