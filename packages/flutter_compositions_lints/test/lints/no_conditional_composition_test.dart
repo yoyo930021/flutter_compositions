@@ -113,4 +113,42 @@ class OtherWidget {
 }
 ''');
   }
+
+  Future<void> test_topLevelSetupFunction_noDiagnostic() async {
+    // 頂層函式剛好叫 setup，與 CompositionWidget 無關——不得檢查
+    // (以參數而非字面 true 作為條件，避免觸發與此規則無關的
+    // analyzer dead_code 診斷)
+    await assertNoDiagnostics('''
+Object? ref(int v) => null;
+
+Object? setup(bool flag) {
+  if (flag) {
+    return ref(0);
+  }
+  return null;
+}
+''');
+  }
+
+  Future<void> test_indirectInheritance() async {
+    // 經由中介基底類別繼承 CompositionWidget，規則仍應生效
+    await assertDiagnostics(
+      '''
+import 'package:flutter_compositions/flutter_compositions.dart';
+
+abstract class BaseWidget extends CompositionWidget {}
+
+class MyWidget extends BaseWidget {
+  @override
+  Widget Function(BuildContext) setup() {
+    if (true) {
+      final count = ref(0);
+    }
+    return (context) => Widget();
+  }
+}
+''',
+      [lint(248, 6)],
+    );
+  }
 }

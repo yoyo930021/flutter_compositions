@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `flutter_compositions_no_conditional_composition` no longer analyzes unrelated top-level or local functions named `setup`.
+- All rules now recognize widgets that extend `CompositionWidget` indirectly through an intermediate base class.
+
+### Changed
+
+- Extracted the shared "is this a CompositionWidget setup()" check into an internal utility used by all rules.
+
 ## [0.2.5] - 2026-07-19
 
 ### Changed

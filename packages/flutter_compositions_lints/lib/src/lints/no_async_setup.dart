@@ -4,6 +4,7 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/src/dart/error/lint_codes.dart';
+import 'package:flutter_compositions_lints/src/utils/setup_utils.dart';
 
 /// Ensures that setup() methods are not async.
 ///
@@ -47,18 +48,7 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitMethodDeclaration(MethodDeclaration node) {
-    // Only check setup() methods
-    if (node.name.lexeme != 'setup') return;
-
-    // Check if this is inside a CompositionWidget
-    final classNode = node.thisOrAncestorOfType<ClassDeclaration>();
-    if (classNode == null) return;
-
-    final extendsClause = classNode.extendsClause;
-    if (extendsClause == null) return;
-
-    final superclass = extendsClause.superclass.name.lexeme;
-    if (superclass != 'CompositionWidget') return;
+    if (!isCompositionWidgetSetup(node)) return;
 
     // Check if the method body is async
     final body = node.body;

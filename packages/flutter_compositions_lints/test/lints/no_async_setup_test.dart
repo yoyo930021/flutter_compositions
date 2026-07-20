@@ -62,4 +62,22 @@ class OtherWidget {
 }
 ''');
   }
+
+  Future<void> test_indirectInheritance_asyncSetup() async {
+    await assertDiagnostics(
+      '''
+import 'package:flutter_compositions/flutter_compositions.dart';
+
+abstract class BaseWidget extends CompositionWidget {}
+
+class MyWidget extends BaseWidget {
+  @override
+  Future<Widget Function(BuildContext)> setup() async {
+    return (context) => Widget();
+  }
+}
+''',
+      [lint(160, 103)],
+    );
+  }
 }

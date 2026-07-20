@@ -4,6 +4,7 @@ import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/src/dart/error/lint_codes.dart';
+import 'package:flutter_compositions_lints/src/utils/setup_utils.dart';
 
 /// Ensures composition APIs are not called conditionally
 /// in setup().
@@ -102,20 +103,7 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitMethodDeclaration(MethodDeclaration node) {
-    // Only check setup() methods
-    if (node.name.lexeme != 'setup') return;
-
-    // Check if this is inside a CompositionWidget
-    final classNode = node.thisOrAncestorOfType<ClassDeclaration>();
-    if (classNode != null) {
-      final extendsClause = classNode.extendsClause;
-      if (extendsClause != null) {
-        final superclass = extendsClause.superclass.name.lexeme;
-        if (superclass != 'CompositionWidget') return;
-      } else {
-        return;
-      }
-    }
+    if (!isCompositionWidgetSetup(node)) return;
 
     // Visit the setup method body to find composition
     // API calls
