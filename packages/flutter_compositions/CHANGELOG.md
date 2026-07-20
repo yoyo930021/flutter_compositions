@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Added unit test coverage for `customRef` / `CustomRef` / `ReadonlyCustomRef`, including the alien_signals 2.x re-entrance guard in `trigger()`.
+- Added direct unit tests for `hotReloadableContainer` (identity preservation and position-based restore across hot reload).
 
 ## [0.2.5] - 2026-07-19
 
