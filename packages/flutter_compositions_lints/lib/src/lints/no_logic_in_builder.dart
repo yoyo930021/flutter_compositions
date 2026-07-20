@@ -60,18 +60,7 @@ class _Visitor extends SimpleAstVisitor<void> {
   void visitMethodDeclaration(MethodDeclaration node) {
     if (!isCompositionWidgetSetup(node)) return;
 
-    // Find the returned builder function
-    final body = node.body;
-    if (body is! BlockFunctionBody) return;
-
-    for (final statement in body.block.statements) {
-      if (statement is ReturnStatement) {
-        final expression = statement.expression;
-        if (expression is FunctionExpression) {
-          _checkBuilderFunction(expression);
-        }
-      }
-    }
+    collectReturnedBuilders(node.body).forEach(_checkBuilderFunction);
   }
 
   void _checkBuilderFunction(
@@ -99,8 +88,6 @@ class _Visitor extends SimpleAstVisitor<void> {
   /// - ReturnStatement (returning the widget tree)
   /// - PatternVariableDeclarationStatement
   ///   (props destructuring)
-  /// - VariableDeclarationStatement with a pattern
-  ///   destructure on .value
   bool _isAllowedInBuilder(Statement statement) {
     // Return statements are always OK
     if (statement is ReturnStatement) return true;

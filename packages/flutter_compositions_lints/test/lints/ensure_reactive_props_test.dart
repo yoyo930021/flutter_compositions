@@ -74,4 +74,23 @@ class OtherWidget {
 }
 ''');
   }
+
+  Future<void> test_bareFieldAccess() async {
+    await assertDiagnostics(
+      '''
+import 'package:flutter_compositions/flutter_compositions.dart';
+
+class MyWidget extends CompositionWidget {
+  final String userId = '';
+
+  @override
+  Widget Function(BuildContext) setup() {
+    final id = userId;
+    return (context) => Widget();
+  }
+}
+''',
+      [lint(207, 6)],
+    );
+  }
 }

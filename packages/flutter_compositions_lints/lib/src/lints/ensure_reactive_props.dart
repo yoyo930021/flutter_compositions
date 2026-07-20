@@ -3,6 +3,7 @@ import 'package:analyzer/analysis_rule/rule_context.dart';
 import 'package:analyzer/analysis_rule/rule_visitor_registry.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/src/dart/error/lint_codes.dart';
 import 'package:flutter_compositions_lints/src/utils/setup_utils.dart';
 
@@ -127,17 +128,20 @@ class _PropertyAccessVisitor extends RecursiveAstVisitor<void> {
       return;
     }
 
-    // Check if this is a field reference
-    final element = node.element;
-    if (element != null && element.kind.toString() == 'FIELD') {
+    // Check if this is a field reference. A bare identifier
+    // resolves to the (possibly synthetic) getter, not the
+    // field itself, so unwrap it via `variable`.
+    var element = node.element;
+    if (element is PropertyAccessorElement) {
+      element = element.variable;
+    }
+    if (element is FieldElement) {
       // Check if it's a field of the current widget class
       final enclosingClass = element.enclosingElement;
       final currentClass = setupMethod.thisOrAncestorOfType<ClassDeclaration>();
 
       final declaredElement = currentClass?.declaredFragment?.element;
-      if (enclosingClass != null &&
-          declaredElement != null &&
-          enclosingClass == declaredElement) {
+      if (declaredElement != null && enclosingClass == declaredElement) {
         rule.reportAtNode(node);
       }
     }

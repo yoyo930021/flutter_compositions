@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `flutter_compositions_shallow_reactivity` now detects mutations through nested chains (`ref.value.a.b = x`, `ref.value.items.add(...)`), which were previously missed entirely.
 - `flutter_compositions_shallow_reactivity` now also flags `Set.removeAll` / `Set.retainAll`.
 - `flutter_compositions_controller_lifecycle` now matches controller types through the supertype chain: user-defined controller subclasses are checked, and unrelated types whose names merely start with a controller name are no longer flagged.
+- `flutter_compositions_no_logic_in_builder` / `flutter_compositions_prefer_raw_controller` now also check builder functions returned from nested control flow (e.g. inside `if`) and expression-bodied `setup()`.
+- `flutter_compositions_prefer_raw_controller` now recognizes more controller parameter names (`pageController`, `tabController`, `textEditingController`, `transformationController`, `searchController`).
+- `flutter_compositions_ensure_reactive_props` uses a type-safe field-element check instead of comparing `ElementKind.toString()`, and now correctly flags bare (non-`this.`-prefixed) field accesses, which the string-based check silently missed.
 
 ### Changed
 

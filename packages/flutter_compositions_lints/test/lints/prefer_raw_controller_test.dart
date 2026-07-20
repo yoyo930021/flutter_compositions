@@ -26,6 +26,7 @@ class Ref<T> {
   set value(T v) {}
 }
 Ref<T> ref<T>(T v) => throw '';
+Ref<Object?> usePageController() => throw '';
 ''',
     );
     rule = PreferRawController();
@@ -142,5 +143,26 @@ class OtherWidget {
   void setup() {}
 }
 ''');
+  }
+
+  Future<void> test_pageControllerParam() async {
+    await assertDiagnostics(
+      '''
+import 'package:flutter_compositions/flutter_compositions.dart';
+
+class PageView extends Widget {
+  PageView({Object? pageController});
+}
+
+class MyWidget extends CompositionWidget {
+  @override
+  Widget Function(BuildContext) setup() {
+    final controller = usePageController();
+    return (context) => PageView(pageController: controller.value);
+  }
+}
+''',
+      [lint(329, 16)],
+    );
   }
 }

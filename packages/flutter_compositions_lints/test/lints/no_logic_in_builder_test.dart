@@ -153,4 +153,29 @@ class OtherWidget {
 }
 ''');
   }
+
+  Future<void> test_nestedReturnBuilder() async {
+    // 巢狀在 if 內的 builder 也要被檢查
+    await assertDiagnostics(
+      '''
+import 'package:flutter_compositions/flutter_compositions.dart';
+
+class MyWidget extends CompositionWidget {
+  final bool flag = true;
+
+  @override
+  Widget Function(BuildContext) setup() {
+    if (flag) {
+      return (context) {
+        final x = 1 + 1;
+        return Widget();
+      };
+    }
+    return (context) => Widget();
+  }
+}
+''',
+      [lint(239, 16)],
+    );
+  }
 }

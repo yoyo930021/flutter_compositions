@@ -45,6 +45,11 @@ class PreferRawController extends AnalysisRule {
     'focusNode',
     'scrollController',
     'animationController',
+    'pageController',
+    'tabController',
+    'textEditingController',
+    'transformationController',
+    'searchController',
   };
 
   @override
@@ -66,18 +71,7 @@ class _Visitor extends SimpleAstVisitor<void> {
   void visitMethodDeclaration(MethodDeclaration node) {
     if (!isCompositionWidgetSetup(node)) return;
 
-    // Find the returned builder function
-    final body = node.body;
-    if (body is! BlockFunctionBody) return;
-
-    for (final statement in body.block.statements) {
-      if (statement is ReturnStatement) {
-        final expression = statement.expression;
-        if (expression is FunctionExpression) {
-          _checkBuilderFunction(expression);
-        }
-      }
-    }
+    collectReturnedBuilders(node.body).forEach(_checkBuilderFunction);
   }
 
   void _checkBuilderFunction(

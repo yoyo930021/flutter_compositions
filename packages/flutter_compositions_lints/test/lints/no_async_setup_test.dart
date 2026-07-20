@@ -80,4 +80,19 @@ class MyWidget extends BaseWidget {
       [lint(160, 103)],
     );
   }
+
+  Future<void> test_asyncSetup_expressionBody() async {
+    await assertDiagnostics(
+      '''
+import 'package:flutter_compositions/flutter_compositions.dart';
+
+class MyWidget extends CompositionWidget {
+  @override
+  Future<Widget Function(BuildContext)> setup() async =>
+      (context) => Widget();
+}
+''',
+      [lint(111, 95)],
+    );
+  }
 }
