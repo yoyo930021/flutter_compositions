@@ -218,7 +218,7 @@ final class AsyncError<T> extends AsyncValue<T> {
 /// Creates a reactive reference that tracks a Future's state and result.
 ///
 /// Unlike [useStream], this provides access to loading/error states.
-/// The future is executed when the component mounts.
+/// The future starts immediately when setup() runs.
 ///
 /// Returns a [Ref] containing an [AsyncValue] that tracks the operation state.
 ///
@@ -296,17 +296,18 @@ final class AsyncError<T> extends AsyncValue<T> {
 Ref<AsyncValue<T>> useFuture<T>(Future<T> Function() future) {
   final value = ref<AsyncValue<T>>(const AsyncValue.loading());
 
-  // Execute the future on mount
-  onMounted(() async {
-    await future().then(
+  // Start the future immediately during setup — a Future's completion is
+  // always asynchronous, so the ref writes happen after setup returns.
+  unawaited(
+    future().then(
       (result) {
         value.value = AsyncValue.data(result);
       },
       onError: (Object error, StackTrace stackTrace) {
         value.value = AsyncValue.error(error, stackTrace);
       },
-    );
-  });
+    ),
+  );
 
   return value;
 }

@@ -196,9 +196,7 @@ Ref<AppLifecycleState> useAppLifecycleState() {
     lifecycleState.value = state;
   });
 
-  onMounted(() {
-    WidgetsBinding.instance.addObserver(observer);
-  });
+  WidgetsBinding.instance.addObserver(observer);
 
   onUnmounted(() {
     WidgetsBinding.instance.removeObserver(observer);

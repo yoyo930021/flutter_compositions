@@ -40,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added unit test coverage for `customRef` / `CustomRef` / `ReadonlyCustomRef`, including the alien_signals 2.x re-entrance guard in `trigger()`.
 - Added direct unit tests for `hotReloadableContainer` (identity preservation and position-based restore across hot reload).
 - Timing-based benchmarks are now tagged `benchmark` and excluded from the default test run; use `melos run benchmark` to run them.
+- `useFuture` starts its future during setup instead of after the first frame, removing one frame of latency.
+- `useAppLifecycleState` registers its observer during setup, so lifecycle changes between setup and mount are no longer missed.
 
 ## [0.2.5] - 2026-07-19
 

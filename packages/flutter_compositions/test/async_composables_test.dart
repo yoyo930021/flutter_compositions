@@ -295,6 +295,25 @@ void main() {
       // Should have new value
       expect(find.text('Count: 2'), findsOneWidget);
     });
+
+    testWidgets('useFuture starts the future during setup, not post-frame',
+        (tester) async {
+      var started = false;
+
+      await tester.pumpWidget(
+        CompositionBuilder(
+          setup: () {
+            useFuture(() {
+              started = true;
+              return Future<int>.value(1);
+            });
+            // setup 尚未結束，future 應已啟動
+            expect(started, isTrue);
+            return (context) => const SizedBox();
+          },
+        ),
+      );
+    });
   });
 
   group('useAsyncData', () {
