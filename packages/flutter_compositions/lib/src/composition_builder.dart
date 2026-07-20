@@ -317,13 +317,3 @@ class _CompositionBuilderElement extends StatelessElement
     return values;
   }
 }
-
-/// Gets the current builder state (for internal use by getCurrentSetupContext)
-/// Returns the SetupContextImpl to match the unified API
-///
-/// Note: This function now simply delegates to the unified registry.
-/// It's kept for backward compatibility but may be removed in the future.
-/// Use getCurrentSetupContext() from framework.dart instead.
-SetupContextImpl? getCurrentBuilderState() {
-  return getCurrentSetupContext() as SetupContextImpl?;
-}

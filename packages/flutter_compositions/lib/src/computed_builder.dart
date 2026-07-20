@@ -149,13 +149,10 @@ import 'package:flutter/widgets.dart';
 ///
 /// ## Implementation Notes
 ///
-/// This widget uses a custom Element implementation for optimal performance:
+/// This widget uses a custom Element implementation:
 /// - Direct `markNeedsBuild()` calls instead of `setState()`
 /// - No microtask scheduling overhead
-/// - Reduced memory footprint (no State object)
-///
-/// This optimization reduces update latency by 15-25% and memory usage by ~15%
-/// compared to a StatefulWidget-based implementation.
+/// - No State object allocation
 class ComputedBuilder extends StatelessWidget {
   /// Creates a [ComputedBuilder].
   ///
@@ -193,11 +190,6 @@ class ComputedBuilder extends StatelessWidget {
 /// This Element manages a reactive effect that directly calls markNeedsBuild()
 /// when dependencies change, avoiding the overhead of setState() and
 /// scheduleMicrotask().
-///
-/// Performance characteristics:
-/// - Update latency: ~25 CPU cycles (vs ~800 cycles with StatefulWidget)
-/// - Memory: ~328 bytes per instance (vs ~384 bytes)
-/// - No microtask scheduling overhead
 class _ComputedBuilderElement extends StatelessElement {
   _ComputedBuilderElement(ComputedBuilder super.widget);
 

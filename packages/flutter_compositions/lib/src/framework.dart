@@ -5,6 +5,8 @@ import 'package:alien_signals/preset.dart'
 import 'package:flutter/widgets.dart';
 import 'package:flutter_compositions/src/composables/animation_composables.dart'
     show useSingleTickerProvider;
+import 'package:flutter_compositions/src/composables/inherited_widget_composables.dart'
+    show useContextRef;
 import 'package:flutter_compositions/src/injection_key.dart';
 
 part 'compositions.dart';
@@ -24,12 +26,10 @@ abstract class HotReloadable<T> {
 class _HotReloadableSignal<T> implements HotReloadable<T> {
   _HotReloadableSignal({
     required this.signal,
-    required this.type,
     required this.debugLabel,
   });
 
   final signals.WritableSignal<T> signal;
-  final Type type;
   @override
   final String? debugLabel;
 
@@ -111,13 +111,9 @@ SetupContext? getCurrentSetupContext() {
 }
 
 /// Runs a function with the provided [context] as the current setup context.
-
 ///
-
 /// This is used internally by CompositionBuilder to ensure the correct context
-
 /// is available during setup.
-
 R runWithSetupContext<R>(SetupContextImpl context, R Function() fn) {
   final previous = _SetupContextRegistry.current;
 
@@ -131,62 +127,46 @@ R runWithSetupContext<R>(SetupContextImpl context, R Function() fn) {
 }
 
 /// Interface for setup context (internal use only)
-
 abstract class SetupContext {
   /// Previous hot reloadable values (for restoring state)
-
   Map<int, dynamic>? get previousHotReloadableValues;
 
   /// List of hot-reloadable values created during setup, in order
-
   List<HotReloadable<dynamic>> get hotReloadables;
 
   /// Current position when creating new hot-reloadable values during setup
-
   int get hotReloadableIndex;
 
   /// Helper method to add a hot-reloadable value entry
-
   void addHotReloadable(HotReloadable<dynamic> entry);
 
   // Lifecycle callbacks
 
   /// Registers [callback] to run after the widget is mounted.
-
   void addMountedCallback(VoidCallback callback);
 
   /// Registers [callback] to run before the widget is unmounted.
-
   void addUnmountedCallback(VoidCallback callback);
 
   /// Registers [callback] to run on every build
-
   /// (when builder function executes).
-
   void addBuildCallback(void Function(BuildContext) callback);
 
   /// The reactive signal that represents the current widget instance.
-
   signals.WritableSignal<CompositionWidget>? get widgetSignal;
 
   /// Sets the reactive signal that represents the current widget instance.
-
   set widgetSignal(signals.WritableSignal<CompositionWidget>? value);
 
   /// Stores [value] so descendants can retrieve it with [inject].
-
   void provideValue(Object key, dynamic value);
 
   /// Retrieves a value previously stored with [provideValue].
-
   dynamic getProvided(Object key);
 
   /// Initializes the render effect that rebuilds when reactive
-
   /// dependencies change.
-
   /// Should be called in didChangeDependencies.
-
   void initializeRenderEffect(
     BuildContext context,
 
@@ -196,36 +176,27 @@ abstract class SetupContext {
   );
 
   /// Disposes all resources (effects, callbacks, etc.)
-
   void dispose();
 
   /// Triggers all mounted callbacks
-
   void triggerMounted();
 
   /// Triggers all unmounted callbacks
-
   void triggerUnmounted();
 
   /// Triggers all build callbacks
-
   void triggerBuild(BuildContext context);
 }
 
 /// Interface for Elements that own a SetupContext.
-
 /// Used for finding parent context.
-
 abstract class SetupContextOwner {
   /// Gets the setup context.
-
   SetupContextImpl get setupContext;
 }
 
 /// Internal implementation of SetupContext.
-
 /// Used by both _CompositionElement and _CompositionBuilderElement.
-
 class SetupContextImpl implements SetupContext {
   final List<VoidCallback> _mountedCallbacks = [];
 
@@ -236,7 +207,6 @@ class SetupContextImpl implements SetupContext {
   final List<VoidCallback> _reassembleCleanups = [];
 
   /// Effect scope for managing reactive effects (package-private)
-
   signals.EffectScope? effectScope;
 
   final Map<Object, dynamic> _provided = {};
@@ -244,25 +214,19 @@ class SetupContextImpl implements SetupContext {
   signals.WritableSignal<CompositionWidget>? _widgetSignal;
 
   /// Parent context for provide/inject (package-private)
-
   SetupContext? parent;
 
   /// Previous hot reloadable values (for restoring state)
-
   Map<int, dynamic>? _previousHotReloadableValues;
 
   /// List of hot-reloadable values created during setup, in order
-
   /// Used for position-based hot reload state preservation
-
   final List<HotReloadable<dynamic>> _hotReloadables = [];
 
   /// Current position when creating new hot-reloadable values during setup
-
   int _hotReloadableIndex = 0;
 
   /// Shared render effect state
-
   signals.Effect? _renderEffect;
 
   Widget? _cachedWidget;
@@ -276,9 +240,7 @@ class SetupContextImpl implements SetupContext {
   int _dependenciesVersion = 0;
 
   /// Helper method to add a hot-reloadable value entry
-
   /// Called from compositions.dart (part file) for signal registration
-
   void _addHotReloadableEntry(HotReloadable<dynamic> entry) {
     _hotReloadables.add(entry);
 
@@ -400,11 +362,9 @@ class SetupContextImpl implements SetupContext {
   }
 
   /// Gets the cached widget for rendering
-
   Widget? get cachedWidget => _cachedWidget;
 
   /// Clears the cached widget (used for hot reload)
-
   void clearCache() {
     _cachedWidget = null;
 
@@ -412,7 +372,6 @@ class SetupContextImpl implements SetupContext {
   }
 
   /// Resets the hot reload state
-
   void resetHotReload() {
     _hotReloadableIndex = 0;
   }
@@ -423,7 +382,6 @@ class SetupContextImpl implements SetupContext {
   }
 
   /// Clears all callbacks (used for hot reload)
-
   void clearCallbacks() {
     _mountedCallbacks.clear();
 
@@ -451,7 +409,6 @@ class SetupContextImpl implements SetupContext {
   }
 
   /// Clears all hot-reloadables (used for hot reload)
-
   void clearHotReloadables() {
     _hotReloadables.clear();
   }
@@ -524,15 +481,10 @@ class SetupContextImpl implements SetupContext {
 }
 
 /// Registers a callback to be called when the component is mounted,
-
 /// similar to Vue's onMounted().
-
 ///
-
 /// Must be called within the setup() method of CompositionWidget or
-
 /// CompositionBuilder.
-
 void onMounted(VoidCallback callback) {
   final context = getCurrentSetupContext();
 
@@ -547,15 +499,10 @@ void onMounted(VoidCallback callback) {
 }
 
 /// Registers a callback to be called when the component is unmounted,
-
 /// similar to Vue's onUnmounted().
-
 ///
-
 /// Must be called within the setup() method of CompositionWidget or
-
 /// CompositionBuilder.
-
 void onUnmounted(VoidCallback callback) {
   final context = getCurrentSetupContext();
 
@@ -570,33 +517,19 @@ void onUnmounted(VoidCallback callback) {
 }
 
 /// Registers a callback to be called on every build.
-
 ///
-
 /// The callback is called when the builder function executes, which happens
-
 /// on every reactive update.
-
 ///
-
 /// This is useful for composables that need to react to BuildContext changes,
-
 /// such as TickerMode tracking.
-
 ///
-
-/// **Note**: This is an internal API primarily used by composables like
-
-/// [useSingleTickerProvider]. Most users should not need to call this
-
-/// directly.
-
+/// **Note**: This is an advanced API intended for composable authors
+/// (used internally by [useSingleTickerProvider] and [useContextRef]).
+/// Most application code should not need to call this directly.
 ///
-
 /// Must be called within the setup() method of CompositionWidget or
-
 /// CompositionBuilder.
-
 void onBuild(void Function(BuildContext) callback) {
   final context = getCurrentSetupContext();
 
@@ -611,85 +544,45 @@ void onBuild(void Function(BuildContext) callback) {
 }
 
 /// Provides a value that can be injected by descendant components,
-
 /// similar to Flutter's Provider package but scoped to composition trees.
-
 ///
-
 /// Must be called within the setup() method.
-
 ///
-
 /// Uses [InjectionKey] for type-safe dependency injection, preventing
-
 /// conflicts when multiple values of the same type need to be provided.
-
 ///
-
 /// Example:
-
 /// ```dart
-
 /// // Define injection keys
-
 /// final themeKey = InjectionKey<Ref<String>>('theme');
-
 /// final userNameKey = InjectionKey<Ref<String>>('userName');
-
 ///
-
 /// class ParentComponent extends CompositionWidget {
-
 ///   @override
-
 ///   Widget Function(BuildContext) setup() {
-
 ///     final theme = ref('dark');
-
 ///     final userName = ref('Alice');
-
 ///
-
 ///     // Provide with keys - no conflicts!
-
 ///     provide(themeKey, theme);
-
 ///     provide(userNameKey, userName);
-
 ///
-
 ///     return (context) => ChildComponent();
-
 ///   }
-
 /// }
-
 ///
-
 /// class ChildComponent extends CompositionWidget {
-
 ///   @override
-
 ///   Widget Function(BuildContext) setup() {
-
 ///     // Inject by key - type safe!
-
 ///     final theme = inject(themeKey);
-
 ///     final userName = inject(userNameKey);
-
 ///
-
 ///     return (context) =>
-
 ///       Text('Theme: ${theme.value}, User: ${userName.value}');
-
 ///   }
-
 /// }
-
 /// ```
-
 void provide<T>(InjectionKey<T> key, T value) {
   final context = getCurrentSetupContext();
 
@@ -705,91 +598,48 @@ void provide<T>(InjectionKey<T> key, T value) {
 }
 
 /// Injects a value provided by an ancestor component using an [InjectionKey].
-
 ///
-
 /// Must be called within the setup() method.
-
 ///
-
 /// The value is looked up by the [InjectionKey], enabling type-safe
-
 /// dependency injection without type conflicts.
-
 ///
-
 /// Returns the provided value if found.
-
 /// If [defaultValue] is provided and the key is not found, returns the default.
-
 /// Otherwise, throws an error when not found.
-
 ///
-
 /// Example with required dependency:
-
 /// ```dart
-
 /// final themeKey = InjectionKey<Ref<String>>('theme');
-
 ///
-
 /// class ChildComponent extends CompositionWidget {
-
 ///   @override
-
 ///   Widget Function(BuildContext) setup() {
-
 ///     // Inject by key - throws if not found
-
 ///     final theme = inject(themeKey);
-
 ///
-
 ///     return (context) => Text('Theme: ${theme.value}');
-
 ///   }
-
 /// }
-
 /// ```
-
 ///
-
 /// Example with optional dependency:
-
 /// ```dart
-
 /// final optionalKey = InjectionKey<String>('optional');
-
 ///
-
 /// class ChildComponent extends CompositionWidget {
-
 ///   @override
-
 ///   Widget Function(BuildContext) setup() {
-
 ///     // Inject with default value
-
 ///     final value = inject(
-
 ///       optionalKey,
-
 ///       defaultValue: 'default',
-
 ///     );
-
 ///
-
 ///     return (context) => Text('Value: $value');
-
 ///   }
-
 /// }
-
 /// ```
-
 T inject<T>(
   InjectionKey<T> key, {
 
@@ -849,7 +699,6 @@ T inject<T>(
 }
 
 /// Sentinel value to distinguish "no default provided" from "null default"
-
 class _NoDefaultValue {
   const _NoDefaultValue();
 }
@@ -864,176 +713,92 @@ class _ProvidedNotFound {
 const _providedNotFound = _ProvidedNotFound();
 
 /// A [Widget] that uses Vue Composition API style.
-
 ///
-
 /// Unlike React hooks which run on every build, the [setup] method
-
 /// runs only once when the widget is first created, similar to Vue's setup().
-
 /// Reactive updates are handled automatically by alien_signals.
-
 ///
-
 /// ## ⚠️ Important: Using Props Reactively
-
 ///
-
 /// **DO NOT** directly access widget properties in setup()!
-
 /// Properties accessed directly will NOT be reactive.
-
 ///
-
 /// ```dart
-
 /// // Specify the type parameter as the class itself
-
 /// class UserProfile extends CompositionWidget {
-
 ///   const UserProfile({required this.userId});
-
 ///   final String userId;
-
 ///
-
 ///   @override
-
 ///   Widget Function(BuildContext) setup() {
-
 ///     // ❌ WRONG: Direct access - NOT reactive!
-
 ///     final text = computed(() => 'User: $userId');
-
 ///
-
 ///     // ✅ CORRECT: Use widget() for reactive props
-
 ///     final props = widget();
-
 ///     final text2 = computed(() => 'User: ${props.value.userId}');
-
 ///
-
 ///     return (context) => Text(text2.value);
-
 ///   }
-
 /// }
-
 /// ```
-
 ///
-
 /// Example without props:
-
 /// ```dart
-
 /// class Counter extends CompositionWidget {
-
 ///   const Counter({super.key});
-
 ///
-
 ///   @override
-
 ///   Widget Function(BuildContext) setup() {
-
 ///     final count = ref(0);
-
 ///
-
 ///     return (context) => Text('Count: ${count.value}');
-
 ///   }
-
 /// }
-
 /// ```
-
 abstract class CompositionWidget extends StatelessWidget {
   /// Creates a [CompositionWidget].
-
   const CompositionWidget({super.key});
 
   /// Setup function that runs only once, similar to Vue's setup().
-
   ///
-
   /// Use [CompositionWidgetExtension.widget] (available as `widget()` or
-
   /// `this.widget()`) to get a reactive reference to this widget's props.
-
   /// The returned [ComputedRef] is typed to the concrete widget class.
-
   ///
-
   /// Access props with `.value` to ensure reactivity is tracked correctly.
-
   ///
-
   /// Create your reactive state and computed values here.
-
   /// Return a builder function that will be called when reactive
-
   /// dependencies change.
-
   ///
-
   /// The builder function receives BuildContext and should return a Widget.
-
   /// When any reactive dependency used in the builder changes, the builder
-
   /// will be called again to rebuild the widget.
-
   ///
-
   /// Note: Do NOT access InheritedWidgets (Theme, MediaQuery, etc.) in setup.
-
   /// Access them in the returned builder function instead, as setup only runs
-
   /// once.
-
   ///
-
   /// Example:
-
   /// ```dart
-
   /// class UserProfile extends CompositionWidget {
-
   ///   const UserProfile({required this.userId, required this.name});
-
   ///
-
   ///   final String userId;
-
   ///   final String name;
-
   ///
-
   ///   @override
-
   ///   Widget Function(BuildContext) setup() {
-
   ///     // No type annotation needed!
-
   ///     final props = widget();
-
   ///
-
   ///     final greeting = computed(() => 'Hello, ${props.value.name}!');
-
   ///
-
   ///     return (context) => Text(greeting.value);
-
   ///   }
-
   /// }
-
   /// ```
-
   Widget Function(BuildContext) setup();
 
   @override
@@ -1183,7 +948,6 @@ class _CompositionElement extends StatelessElement
   }
 
   /// Handles hot reload by re-running setup
-
   void _reassembleSetupContext() {
     // Capture current values before re-running setup
 
@@ -1230,7 +994,6 @@ class _CompositionElement extends StatelessElement
   }
 
   /// Captures current values of all tracked hot reloadable containers
-
   Map<int, dynamic> _captureHotReloadableValues() {
     final values = <int, dynamic>{};
 

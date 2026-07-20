@@ -129,7 +129,6 @@ Ref<T> ref<T>(T initialValue, {String? debugLabel}) {
   setupContext?.addHotReloadable(
     _HotReloadableSignal(
       signal: refInstance._signal,
-      type: T,
       debugLabel: debugLabel,
     ),
   );
