@@ -1,3 +1,6 @@
+@Tags(['benchmark'])
+library;
+
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_compositions/flutter_compositions.dart';

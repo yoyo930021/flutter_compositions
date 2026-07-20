@@ -1,0 +1,5 @@
+tags:
+  benchmark:
+    # Timing-based benchmarks are excluded from the default test run
+    # (they are flaky on shared CI runners). Run with:
+    #   fvm flutter test --tags benchmark
