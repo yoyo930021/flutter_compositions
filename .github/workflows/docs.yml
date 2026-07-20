@@ -31,6 +31,9 @@ jobs:
         with:
           fetch-depth: 0  # Fetch all history for git log
 
+      - name: Check llms-full.txt freshness
+        run: node scripts/generate-llms.mjs --check
+
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
