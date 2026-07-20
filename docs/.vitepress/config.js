@@ -39,6 +39,7 @@ export default defineConfig({
           text: 'Core Concepts',
           items: [
             { text: 'Reactivity Fundamentals', link: '/guide/reactivity-fundamentals' },
+            { text: 'Custom Refs', link: '/guide/custom-ref' },
             { text: 'Watchers & Effects', link: '/guide/watchers-and-effects' },
             { text: 'Lifecycle Hooks', link: '/guide/lifecycle-hooks' },
             { text: 'Reactive Props', link: '/guide/reactive-props' },
