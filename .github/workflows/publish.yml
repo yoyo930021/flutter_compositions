@@ -41,7 +41,7 @@ jobs:
         uses: flutter-actions/setup-flutter@v4
         with:
           channel: stable
-          version: latest
+          version: 3.44.6  # keep in sync with .fvmrc
 
       - name: Setup pub.dev credentials (OIDC)
         uses: flutter-actions/setup-pubdev-credentials@v1

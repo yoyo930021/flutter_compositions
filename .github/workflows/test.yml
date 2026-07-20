@@ -3,7 +3,7 @@ name: Test
 on:
   push:  # Run on push to any branch
   pull_request:
-    branches: [main, develop]  # Run on PRs targeting main or develop
+    branches: [main]  # Run on PRs targeting main
   workflow_dispatch:
   workflow_call:  # Allow publish workflow to call this
 
@@ -21,7 +21,7 @@ jobs:
         uses: flutter-actions/setup-flutter@v4
         with:
           channel: stable
-          version: latest
+          version: 3.44.6  # keep in sync with .fvmrc
 
       - name: Install Melos
         run: dart pub global activate melos
@@ -48,7 +48,7 @@ jobs:
         uses: flutter-actions/setup-flutter@v4
         with:
           channel: stable
-          version: latest
+          version: 3.44.6  # keep in sync with .fvmrc
 
       - name: Install Melos
         run: dart pub global activate melos
@@ -72,7 +72,7 @@ jobs:
         uses: flutter-actions/setup-flutter@v4
         with:
           channel: stable
-          version: latest
+          version: 3.44.6  # keep in sync with .fvmrc
 
       - name: Get dependencies
         run: flutter pub get
