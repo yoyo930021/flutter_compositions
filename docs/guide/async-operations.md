@@ -15,8 +15,8 @@ Flutter apps regularly talk to the network, disk, and other asynchronous sources
 | One-off future with simple UI | `useFuture` | Returns a `Ref<AsyncValue<T>>` that you can `switch` on. |
 | Future that depends on other reactive values | `useAsyncData` | Automatically re-runs when the `watch` input changes. |
 | Stream subscriptions | `useStream` | Keeps the latest event in a `Ref<T?>`. |
-| Exposing loading/error/data separately | `useAsyncValue` | Splits an `AsyncValue<T>` into individual refs. |
-| Imperative refresh button | `useAsyncData` | The returned `refresh()` callback can be exposed to the UI. |
+| Direct `state`/`isLoading`/`error` refs, no watch needed | `useAsyncState` | VueUse-aligned; returns already-split refs plus an `execute()` you can call manually. |
+| Imperative refresh button | `useAsyncData` or `useAsyncState` | Both return a re-run function (`refresh` / `execute`) you can wire to the UI. |
 
 ## Example: Loading a Profile
 
@@ -53,6 +53,36 @@ Key points:
 - `useAsyncData` recalculates when `props.value.userId` changes.
 - The `refresh` callback can be wired to pull-to-refresh or a retry button.
 - Returning early for `AsyncIdle` covers the first frame before the request starts.
+
+## Example: Direct State with useAsyncState
+
+When you don't need `watch`-driven refetching, `useAsyncState` (modeled after VueUse's composable of the same name) returns already-split `state` / `isLoading` / `error` refs directly, so there's no `AsyncValue` to unpack:
+
+```dart
+class UserCard extends CompositionWidget {
+  const UserCard({super.key, required this.userId});
+
+  final String userId;
+
+  @override
+  Widget Function(BuildContext) setup() {
+    final (state, isReady, isLoading, error, execute) = useAsyncState(
+      () => api.fetchUser(userId),
+      User.empty(),
+    );
+
+    return (context) {
+      if (isLoading.value) return const CircularProgressIndicator();
+      if (error.value != null) return Text('Error: ${error.value}');
+      return Text('User: ${state.value.name}');
+    };
+  }
+}
+```
+
+- `execute()` re-runs the future manually (e.g. from a refresh button); pass `immediate: false` to skip the initial run on mount.
+- Like `useAsyncData`, concurrent calls to `execute()` are latest-wins — a stale in-flight call's result is discarded.
+- `useAsyncValue` is deprecated in favor of `useAsyncState`: it required an extra unpacking step over an already-fetched `AsyncValue` ref, which `useAsyncState` now returns split from the start.
 
 ## Example: Streaming Updates
 

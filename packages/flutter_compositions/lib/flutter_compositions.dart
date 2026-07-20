@@ -14,6 +14,10 @@ export 'src/composables/async_composables.dart'
         AsyncLoading,
         AsyncValue,
         useAsyncData,
+        useAsyncState,
+        // Deprecated but still exported: removing the export would be a
+        // breaking change.
+        // ignore: deprecated_member_use_from_same_package
         useAsyncValue,
         useFuture,
         useStream,

@@ -82,7 +82,8 @@ See the [Async Operations guide](./async-operations.md) for full examples.
 
 - `useFuture` — track a `Future` as a reactive `AsyncValue`
 - `useAsyncData` — watch-driven async data fetching with manual refresh
-- `useAsyncValue` — split an `AsyncValue` ref into `data`/`error`/`loading` refs
+- `useAsyncState` — VueUse-aligned async state as direct `state`/`isLoading`/`error` refs, with latest-wins concurrency
+- `useAsyncValue` (deprecated) — split an `AsyncValue` ref into `data`/`error`/`loading` refs; use `useAsyncState` instead
 - `useStream` — track a `Stream`'s latest value
 - `useStreamController` — `StreamController` with auto-close
 

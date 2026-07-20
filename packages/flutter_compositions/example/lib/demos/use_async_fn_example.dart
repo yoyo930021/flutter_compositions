@@ -20,7 +20,8 @@ class UseAsyncDataExample extends CompositionWidget {
     final (status, refresh) = useAsyncData<String, void>(
       (_) => fetchUserData(),
     );
-    final (data, error, loading, hasData) = useAsyncValue(status);
+    final data = computed(() => status.value.dataOrNull);
+    final loading = computed(() => status.value.isLoading);
 
     return (context) => Scaffold(
       appBar: AppBar(title: const Text('useAsyncData Example')),
@@ -66,7 +67,8 @@ class UseAsyncDataAutoExecuteExample extends CompositionWidget {
     final (status, refresh) = useAsyncData<List<String>, void>(
       (_) => fetchItems(),
     );
-    final (data, error, loading, hasData) = useAsyncValue(status);
+    final data = computed(() => status.value.dataOrNull);
+    final loading = computed(() => status.value.isLoading);
 
     return (context) => Scaffold(
       appBar: AppBar(title: const Text('Auto Execute Example')),
@@ -113,7 +115,8 @@ class UseAsyncDataWithWatchExample extends CompositionWidget {
       (query) => searchUsers(query),
       watch: () => searchQuery.value, // Auto-executes when query changes
     );
-    final (data, error, loading, hasData) = useAsyncValue(status);
+    final data = computed(() => status.value.dataOrNull);
+    final loading = computed(() => status.value.isLoading);
 
     return (context) => Scaffold(
       appBar: AppBar(title: const Text('Search Example')),

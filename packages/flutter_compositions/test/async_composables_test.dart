@@ -706,6 +706,8 @@ class UseAsyncDataHarness extends CompositionWidget {
     final (status, refresh) = useAsyncData<String, void>(
       (_) => future(),
     );
+    // Regression coverage for the deprecated useAsyncValue.
+    // ignore: deprecated_member_use_from_same_package
     final (data, error, loading, hasData) = useAsyncValue(status);
 
     return (context) => Column(
@@ -739,6 +741,8 @@ class UseAsyncDataReactiveHarness extends CompositionWidget {
       },
       watch: () => userId.value,
     );
+    // Regression coverage for the deprecated useAsyncValue.
+    // ignore: deprecated_member_use_from_same_package
     final (data, _, loading, hasData) = useAsyncValue(status);
 
     return (context) => Column(
@@ -772,6 +776,8 @@ class UseAsyncDataStatusHarness extends CompositionWidget {
         return 'Done';
       },
     );
+    // Regression coverage for the deprecated useAsyncValue.
+    // ignore: deprecated_member_use_from_same_package
     final (data, _, loading, hasData) = useAsyncValue(status);
 
     return (context) => Column(
@@ -802,6 +808,8 @@ class UseAsyncDataErrorHarness extends CompositionWidget {
         throw 'Test error';
       },
     );
+    // Regression coverage for the deprecated useAsyncValue.
+    // ignore: deprecated_member_use_from_same_package
     final (_, error, loading, hasData) = useAsyncValue(status);
 
     return (context) => Column(

@@ -336,8 +336,9 @@ Ref<AsyncValue<T>> useFuture<T>(Future<T> Function() future) {
 /// - `status`: Reactive AsyncValue with full state (idle/loading/data/error)
 /// - `refresh`: Function to manually trigger the async operation
 ///
-/// Use [useAsyncValue] to split the status into `data` / `error` / `loading`
-/// refs when needed.
+/// Derive `data` / `error` / `loading` refs from `status` with [computed]
+/// when needed, or use [useAsyncState] instead if you don't need the raw
+/// [AsyncValue] for pattern matching.
 ///
 /// **Concurrency**: if `refresh` is called (or the watched value changes)
 /// while a previous request is still in flight, a new request is started and
@@ -353,7 +354,8 @@ Ref<AsyncValue<T>> useFuture<T>(Future<T> Function() future) {
 ///     (id) => api.fetchUser(id), // Receives userId
 ///     watch: () => userId.value, // Re-executes when userId changes
 ///   );
-///   final (data, error, loading, _) = useAsyncValue(status);
+///   final data = computed(() => status.value.dataOrNull);
+///   final loading = computed(() => status.value.isLoading);
 ///
 ///   return (context) => Column(
 ///     children: [
@@ -398,7 +400,7 @@ Ref<AsyncValue<T>> useFuture<T>(Future<T> Function() future) {
 ///   final (status, refresh) = useAsyncData<List<Item>, void>(
 ///     (_) => api.fetchItems(),
 ///   );
-///   final (data, error, loading, _) = useAsyncValue(status);
+///   final loading = computed(() => status.value.isLoading);
 ///
 ///   return (context) => Column(
 ///     children: [
@@ -464,8 +466,127 @@ Ref<AsyncValue<T>> useFuture<T>(Future<T> Function() future) {
   return (statusRef, refresh);
 }
 
+/// Reactive async state, modeled after VueUse's `useAsyncState`.
+///
+/// Runs [future] and exposes its progress as individual reactive refs,
+/// so no wrapper type needs to be unpacked:
+///
+/// ```dart
+/// final (state, isReady, isLoading, error, execute) = useAsyncState(
+///   () => api.fetchUser(userId),
+///   User.empty(),
+/// );
+///
+/// return (context) {
+///   if (isLoading.value) return const CircularProgressIndicator();
+///   if (error.value != null) return Text('Error: ${error.value}');
+///   return Text('User: ${state.value.name}');
+/// };
+/// ```
+///
+/// Returns a tuple of:
+/// - `state`: writable [Ref] holding [initialState] until the first
+///   successful execution completes
+/// - `isReady`: true once the latest execution completed successfully
+/// - `isLoading`: true while an execution is in flight
+/// - `error`: the error of the latest failed execution, null otherwise
+/// - `execute`: re-runs [future]; resolves to its result, or null on failure
+///   (unless `throwError` is set)
+///
+/// Options (mirroring VueUse):
+/// - [immediate] (default true): execute once during setup
+/// - [resetOnExecute] (default true): reset `state` to [initialState] when a
+///   new execution starts
+/// - [throwError] (default false): rethrow from `execute` instead of only
+///   capturing into `error`
+/// - [onSuccess] / [onError]: completion callbacks
+///
+/// Differences from VueUse, by design:
+/// - No `shallow` option — reactivity here is always shallow.
+/// - No `delay` / `executeImmediate` — wrap the call in `Future.delayed`
+///   if needed; `await execute()` replaces `then`.
+///
+/// **Concurrency**: like [useAsyncData], executions are latest-wins — results
+/// of superseded executions are discarded.
+///
+/// See also [useFuture] if you prefer a single [AsyncValue] ref with
+/// exhaustive pattern matching, and [useAsyncData] for watch-driven refetch.
+(
+  Ref<T> state,
+  ReadonlyRef<bool> isReady,
+  ReadonlyRef<bool> isLoading,
+  ReadonlyRef<Object?> error,
+  Future<T?> Function() execute,
+)
+useAsyncState<T>(
+  Future<T> Function() future,
+  T initialState, {
+  bool immediate = true,
+  bool resetOnExecute = true,
+  bool throwError = false,
+  void Function(T data)? onSuccess,
+  void Function(Object error, StackTrace stackTrace)? onError,
+}) {
+  final state = ref<T>(initialState);
+  final isReady = ref(false);
+  final isLoading = ref(false);
+  final errorRef = ref<Object?>(null);
+
+  var requestId = 0;
+
+  Future<T?> execute() async {
+    final id = ++requestId;
+
+    if (resetOnExecute) {
+      state.value = initialState;
+    }
+    errorRef.value = null;
+    isReady.value = false;
+    isLoading.value = true;
+
+    try {
+      final result = await future();
+      if (id == requestId) {
+        state.value = result;
+        isReady.value = true;
+      }
+      onSuccess?.call(result);
+      return result;
+    } on Object catch (e, stackTrace) {
+      if (id == requestId) {
+        errorRef.value = e;
+      }
+      onError?.call(e, stackTrace);
+      if (throwError) {
+        rethrow;
+      }
+      return null;
+    } finally {
+      if (id == requestId) {
+        isLoading.value = false;
+      }
+    }
+  }
+
+  if (immediate) {
+    // Deferred to onMounted (like useAsyncData's initial refresh) so the
+    // execution starts once mounted rather than during setup().
+    onMounted(() {
+      unawaited(execute());
+    });
+  }
+
+  return (state, isReady, isLoading, errorRef, execute);
+}
+
 /// Creates separate reactive refs for data, error, and status
 /// from an AsyncValue.
+///
+/// **Deprecated**: prefer [useAsyncState], which returns already-split
+/// `state` / `isLoading` / `error` refs directly instead of requiring this
+/// extra unpacking step. If you need the raw [AsyncValue] for exhaustive
+/// pattern matching, read from the ref returned by [useFuture] or
+/// [useAsyncData] directly instead of calling this function.
 ///
 /// This is a convenience composable that splits an [AsyncValue] into individual
 /// reactive references for easier access to data, error, and the full status.
@@ -518,6 +639,10 @@ Ref<AsyncValue<T>> useFuture<T>(Future<T> Function() future) {
 ///   );
 /// }
 /// ```
+@Deprecated(
+  'Use useAsyncState for direct state/isLoading/error refs, or pattern '
+  'match on the AsyncValue directly. Will be removed in 0.3.0.',
+)
 (
   ReadonlyRef<T?> data,
   ReadonlyRef<Object?> error,
