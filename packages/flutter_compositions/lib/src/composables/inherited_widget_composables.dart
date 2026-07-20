@@ -12,7 +12,7 @@ import 'package:flutter_compositions/src/framework.dart';
 ///
 /// **Parameters:**
 /// - `selector`: A function that extracts the value from BuildContext
-/// - `equals`: Optional equality comparison function (defaults to `identical`)
+/// - `equals`: Optional equality comparison function (defaults to `==`)
 ///
 /// Example:
 /// ```dart
@@ -59,8 +59,7 @@ ReadonlyRef<T> useContextRef<T>(
     }
 
     final areEqual =
-        equals?.call(currentValue as T, newValue) ??
-        identical(currentValue, newValue);
+        equals?.call(currentValue as T, newValue) ?? currentValue == newValue;
 
     if (!areEqual) {
       currentValue = newValue;

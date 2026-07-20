@@ -148,6 +148,51 @@ void main() {
 
     // Note: Testing InheritedWidget updates requires careful setup
     // The main test above verifies the basic integration
+
+    testWidgets('useContextRef does not re-trigger for equal values',
+        (tester) async {
+      var recomputes = 0;
+
+      Widget app({required EdgeInsets padding, required double width}) =>
+          MediaQuery(
+            data: MediaQueryData(
+              // 非 const：每次都是新的 Size 實例——值相同但 identical 為 false
+              size: Size(width, 600),
+              padding: padding,
+            ),
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: CompositionBuilder(
+                key: const ValueKey('sizeWatcher'),
+                setup: () {
+                  // 完整 MediaQuery.of selector：讓不相干欄位（padding）的變更
+                  // 也會觸發 didChangeDependencies，暴露預設比較子的差異
+                  final size = useContextRef((ctx) => MediaQuery.of(ctx).size);
+                  final probe = computed(() {
+                    recomputes++;
+                    return size.value;
+                  });
+                  return (context) => Text('${probe.value}');
+                },
+              ),
+            ),
+          );
+
+      await tester.pumpWidget(app(padding: EdgeInsets.zero, width: 400));
+      final baseline = recomputes;
+
+      // padding 變更 → MediaQuery 通知 → onBuild 重新取值；size 值相同但為
+      // 新實例 → 修正前 identical 判不同而誤觸發、probe 多重算一次
+      await tester.pumpWidget(
+        app(padding: const EdgeInsets.all(8), width: 400),
+      );
+      expect(recomputes, baseline); // 修正前：baseline + 1
+
+      await tester.pumpWidget(
+        app(padding: const EdgeInsets.all(8), width: 500),
+      );
+      expect(recomputes, baseline + 1); // 值真的變了才重算
+    });
   });
 }
 

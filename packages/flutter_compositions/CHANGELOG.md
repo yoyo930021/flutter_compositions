@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Changing a `ref` or `hotReloadableContainer` type during hot reload no longer throws a `CastError`; the stored value is safely discarded and the new initial value is used; hot-reloadables newly added during a reload correctly use their initial value, and a genuinely stored null is preserved for nullable refs.
 - `manageListenable` / `manageChangeNotifier` (and composables built on them such as `useController`) no longer accumulate duplicate listeners on hot reload.
 - Reading InheritedWidgets (`Theme.of(context)`, `MediaQuery.of(context)`, ...) directly in the builder function now correctly rebuilds when the inherited value changes. `setup()` still runs exactly once.
+- `useContextRef` (and `useMediaQuery`, `useMediaQueryInfo`, etc.) now compares values with `==` by default instead of `identical`, avoiding spurious triggers for equal value types like `Size`.
 
 ### Changed
 
