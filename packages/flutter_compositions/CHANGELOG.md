@@ -44,6 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `useFuture` starts its future during setup instead of after the first frame, removing one frame of latency.
 - `useAppLifecycleState` registers its observer during setup, so lifecycle changes between setup and mount are no longer missed.
 - Internal cleanup: removed dead code (`getCurrentBuilderState`, unused hot-reload type field), fixed corrupted doc-comment formatting in framework.dart, and removed unverifiable performance claims from doc comments.
+- `widget()` now returns a cached `ComputedRef` on repeated calls within the same setup.
+- Internal refactors: deduplicated rebuild scheduling closures, `manageChangeNotifier` now reuses `manageListenable`, and `ComputedBuilder` guards `markNeedsBuild` with a dirty check.
 
 ## [0.2.5] - 2026-07-19
 

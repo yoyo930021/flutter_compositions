@@ -217,7 +217,7 @@ class _ComputedBuilderElement extends StatelessElement {
 
       // For subsequent updates (not first build), mark for rebuild
       // The first build happens during mount, so we don't need to mark
-      if (mounted) {
+      if (mounted && !dirty) {
         markNeedsBuild();
       }
     });

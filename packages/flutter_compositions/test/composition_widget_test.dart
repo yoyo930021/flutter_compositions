@@ -129,7 +129,29 @@ void main() {
 
       expect(find.text('optional:none'), findsOneWidget);
     });
+
+    testWidgets('widget() returns the same ComputedRef on repeated calls', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const _WidgetIdentityProbe());
+
+      expect(identical(_firstWidgetRef, _secondWidgetRef), isTrue);
+    });
   });
+}
+
+late Object _firstWidgetRef;
+late Object _secondWidgetRef;
+
+class _WidgetIdentityProbe extends CompositionWidget {
+  const _WidgetIdentityProbe();
+
+  @override
+  Widget Function(BuildContext) setup() {
+    _firstWidgetRef = widget();
+    _secondWidgetRef = widget();
+    return (context) => const SizedBox();
+  }
 }
 
 class ReactivePropsHarness extends StatefulWidget {

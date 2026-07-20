@@ -217,13 +217,15 @@ class _CompositionBuilderElement extends StatelessElement
     _setupContext.initializeRenderEffect(
       this,
       _builder,
-      () {
-        if (mounted && !dirty) {
-          markNeedsBuild();
-        }
-      },
+      _scheduleRebuild,
     );
     _initialized = true;
+  }
+
+  void _scheduleRebuild() {
+    if (mounted && !dirty) {
+      markNeedsBuild();
+    }
   }
 
   @override
@@ -300,11 +302,7 @@ class _CompositionBuilderElement extends StatelessElement
       ..initializeRenderEffect(
         this,
         _builder,
-        () {
-          if (mounted && !dirty) {
-            markNeedsBuild();
-          }
-        },
+        _scheduleRebuild,
       );
   }
 

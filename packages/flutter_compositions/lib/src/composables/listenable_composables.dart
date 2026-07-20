@@ -89,32 +89,11 @@ ReadonlyRef<T> manageListenable<T extends Listenable>(T listenable) {
 /// }
 /// ```
 ReadonlyRef<T> manageChangeNotifier<T extends ChangeNotifier>(T notifier) {
-  final custom = ReadonlyCustomRef<T>(
-    getter: (track) {
-      track();
-      return notifier;
-    },
-  );
+  final custom = manageListenable(notifier);
 
-  void listener() {
-    custom.trigger();
-  }
-
-  void detach() {
-    notifier.removeListener(listener);
-  }
-
-  notifier.addListener(listener);
-
-  onUnmounted(() {
-    detach();
-    notifier.dispose();
-  });
-
-  final context = getCurrentSetupContext();
-  if (context is SetupContextImpl) {
-    context.addReassembleCleanup(detach);
-  }
+  // manageListenable already detaches its listener on unmount (registered
+  // first, so it runs before this dispose in FIFO order).
+  onUnmounted(notifier.dispose);
 
   return custom;
 }

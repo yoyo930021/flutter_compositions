@@ -213,6 +213,10 @@ class SetupContextImpl implements SetupContext {
 
   signals.WritableSignal<CompositionWidget>? _widgetSignal;
 
+  /// Cache for [CompositionWidgetExtension.widget] so repeated calls within
+  /// setup() share one ComputedRef instead of allocating a new one each time.
+  Object? _widgetComputedRef;
+
   /// Parent context for provide/inject (package-private)
   SetupContext? parent;
 
@@ -349,8 +353,6 @@ class SetupContextImpl implements SetupContext {
 
       if (!isFirstRun) {
         // Direct rebuild scheduling - no microtask overhead
-
-        // This optimization saves ~200-500 CPU cycles per update
 
         scheduleRebuild();
       }
@@ -877,14 +879,16 @@ class _CompositionElement extends StatelessElement
 
       _builder,
 
-      () {
-        if (mounted && !dirty) {
-          markNeedsBuild();
-        }
-      },
+      _scheduleRebuild,
     );
 
     _initialized = true;
+  }
+
+  void _scheduleRebuild() {
+    if (mounted && !dirty) {
+      markNeedsBuild();
+    }
   }
 
   @override
@@ -985,11 +989,7 @@ class _CompositionElement extends StatelessElement
 
         _builder,
 
-        () {
-          if (mounted && !dirty) {
-            markNeedsBuild();
-          }
-        },
+        _scheduleRebuild,
       );
   }
 
@@ -1069,12 +1069,21 @@ extension CompositionWidgetExtension<T extends CompositionWidget> on T {
       'Similar to State.widget, but must be called during setup phase.',
     );
 
-    final original = context?.widgetSignal;
+    final impl = context as SetupContextImpl?;
+    final original = impl?.widgetSignal;
     assert(
       original != null,
       'widget() can only be called from CompositionWidget, not '
       'CompositionBuilder. CompositionBuilder does not have props.',
     );
-    return ComputedRef<T>(() => original!() as T);
+
+    final cached = impl!._widgetComputedRef;
+    if (cached is ComputedRef<T>) {
+      return cached;
+    }
+
+    final created = ComputedRef<T>(() => original!() as T);
+    impl._widgetComputedRef = created;
+    return created;
   }
 }
