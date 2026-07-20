@@ -509,6 +509,16 @@ Ref<AsyncValue<T>> useFuture<T>(Future<T> Function() future) {
 /// **Concurrency**: like [useAsyncData], executions are latest-wins — results
 /// of superseded executions are discarded.
 ///
+/// **Callbacks vs state**: `onSuccess` / `onError` fire once per execution
+/// (each `execute()` caller gets its own callbacks, matching VueUse), while
+/// the shared `state` / `error` refs are latest-wins — a superseded
+/// execution still fires its callbacks but never overwrites newer state.
+///
+/// **throwError + immediate**: with `throwError: true`, prefer
+/// `immediate: false` and `await execute()` yourself — the immediate
+/// kickoff is unawaited, so a rethrown error would surface as an
+/// unhandled asynchronous exception.
+///
 /// See also [useFuture] if you prefer a single [AsyncValue] ref with
 /// exhaustive pattern matching, and [useAsyncData] for watch-driven refetch.
 (

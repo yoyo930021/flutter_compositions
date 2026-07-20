@@ -72,8 +72,7 @@ void main() {
     expect(started, 1);
   });
 
-  testWidgets('error is captured and onError fires; throwError rethrows',
-      (tester) async {
+  testWidgets('error is captured and onError fires', (tester) async {
     late ReadonlyRef<Object?> error;
     late ReadonlyRef<bool> isReady;
     Object? callbackError;
@@ -97,6 +96,30 @@ void main() {
     expect(error.value, isA<StateError>());
     expect(callbackError, isA<StateError>());
     expect(isReady.value, isFalse);
+  });
+
+  testWidgets('throwError: true rethrows from execute()', (tester) async {
+    late Future<int?> Function() execute;
+    late ReadonlyRef<Object?> error;
+
+    await tester.pumpWidget(
+      CompositionBuilder(
+        setup: () {
+          final (_, _, _, err, exec) = useAsyncState<int>(
+            () async => throw StateError('boom'),
+            0,
+            immediate: false,
+            throwError: true,
+          );
+          error = err;
+          execute = exec;
+          return (context) => const SizedBox();
+        },
+      ),
+    );
+
+    await expectLater(execute(), throwsA(isA<StateError>()));
+    expect(error.value, isA<StateError>()); // rethrow 前仍寫入 error ref
   });
 
   testWidgets('resetOnExecute resets state; false keeps previous value',
@@ -133,6 +156,45 @@ void main() {
     unawaited(execute());
     await tester.pump();
     expect(state.value, 'first'); // resetOnExecute: false -> 保留舊值
+
+    gate[1].complete('second');
+    await tester.pump();
+    expect(state.value, 'second');
+  });
+
+  testWidgets('resetOnExecute (default) resets state on new execution',
+      (tester) async {
+    final gate = <Completer<String>>[];
+    late Ref<String> state;
+    late Future<String?> Function() execute;
+
+    await tester.pumpWidget(
+      CompositionBuilder(
+        setup: () {
+          final (s, _, _, _, exec) = useAsyncState(
+            () {
+              final completer = Completer<String>();
+              gate.add(completer);
+              return completer.future;
+            },
+            'initial',
+            immediate: false,
+          );
+          state = s;
+          execute = exec;
+          return (context) => const SizedBox();
+        },
+      ),
+    );
+
+    unawaited(execute());
+    gate[0].complete('first');
+    await tester.pump();
+    expect(state.value, 'first');
+
+    unawaited(execute());
+    await tester.pump();
+    expect(state.value, 'initial'); // 預設 resetOnExecute: true → 重設
 
     gate[1].complete('second');
     await tester.pump();
