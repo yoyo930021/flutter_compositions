@@ -105,11 +105,12 @@ class Ref<T> implements WritableRef<T> {
 Ref<T> ref<T>(T initialValue, {String? debugLabel}) {
   final setupContext = getCurrentSetupContext();
 
-  final refInstance = Ref<T>(
-    setupContext?.previousHotReloadableValues?[setupContext.hotReloadableIndex]
-            as T? ??
-        initialValue,
-  );
+  final storedValue = setupContext
+      ?.previousHotReloadableValues?[setupContext.hotReloadableIndex];
+
+  // Use `is T` instead of a cast: if the ref's type changed during hot
+  // reload, fall back to the new initial value instead of throwing.
+  final refInstance = Ref<T>(storedValue is T ? storedValue : initialValue);
 
   // Register the signal for hot reload preservation if in setup context
   setupContext?.addHotReloadable(

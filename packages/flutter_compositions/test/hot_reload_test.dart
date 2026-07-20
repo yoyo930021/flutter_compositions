@@ -155,6 +155,41 @@ void main() {
 
       expect(injected, 'missing'); // 修正前：殘留 'stale'
     });
+
+    testWidgets('changing a ref type across hot reload falls back to initial', (
+      tester,
+    ) async {
+      var useStringVariant = false;
+      Object? currentValue;
+
+      await tester.pumpWidget(
+        CompositionBuilder(
+          setup: () {
+            // 同一個位置的 ref，在「hot reload 後的新程式碼」改變了型別
+            if (useStringVariant) {
+              currentValue = ref('fresh').value;
+            } else {
+              currentValue = ref(0).value;
+            }
+            return (context) => const SizedBox();
+          },
+        ),
+      );
+      expect(currentValue, 0);
+
+      useStringVariant = true; // 模擬 hot reload 改了型別
+      // `AutomatedTestWidgetsFlutterBinding.reassembleApplication()` awaits
+      // `endOfFrame`, which only resolves once another frame is pumped. It
+      // must not be awaited directly here (it would deadlock); this mirrors
+      // the pattern Flutter's own test suite uses, e.g.
+      // `packages/flutter/test/widgets/shadow_test.dart`.
+      unawaited(tester.binding.reassembleApplication());
+      await tester.pump();
+
+      // 修正前：`0 as String?` 拋 CastError；修正後安全落回新初始值
+      expect(currentValue, 'fresh');
+      expect(tester.takeException(), isNull);
+    });
   });
 }
 
