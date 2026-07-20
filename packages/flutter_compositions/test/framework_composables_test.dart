@@ -1,8 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_compositions/flutter_compositions.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'helpers/hot_reload_helpers.dart';
 
 void main() {
   group('useSearchController', () {
@@ -226,8 +226,7 @@ void main() {
         ),
       );
 
-      unawaited(tester.binding.reassembleApplication());
-      await tester.pump();
+      await simulateHotReload(tester);
 
       tester.binding
           .handleAppLifecycleStateChanged(AppLifecycleState.paused);

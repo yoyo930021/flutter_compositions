@@ -1,8 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_compositions/flutter_compositions.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'helpers/hot_reload_helpers.dart';
 
 void main() {
   group('Hot Reload State Preservation', () {
@@ -105,13 +105,7 @@ void main() {
       _BuilderRunCounter.builderRuns = 0;
 
       await tester.pumpWidget(const _BuilderRunCounter(text: 'A'));
-      // `AutomatedTestWidgetsFlutterBinding.reassembleApplication()` awaits
-      // `endOfFrame`, which only resolves once another frame is pumped. It
-      // must not be awaited directly here (it would deadlock); this mirrors
-      // the pattern Flutter's own test suite uses, e.g.
-      // `packages/flutter/test/widgets/shadow_test.dart`.
-      unawaited(tester.binding.reassembleApplication());
-      await tester.pump();
+      await simulateHotReload(tester);
 
       final runsBeforeUpdate = _BuilderRunCounter.builderRuns;
 
@@ -145,13 +139,7 @@ void main() {
       expect(injected, 'stale');
 
       provideIt = false; // 模擬 hot reload 移除了 provide
-      // `AutomatedTestWidgetsFlutterBinding.reassembleApplication()` awaits
-      // `endOfFrame`, which only resolves once another frame is pumped. It
-      // must not be awaited directly here (it would deadlock); this mirrors
-      // the pattern Flutter's own test suite uses, e.g.
-      // `packages/flutter/test/widgets/shadow_test.dart`.
-      unawaited(tester.binding.reassembleApplication());
-      await tester.pump();
+      await simulateHotReload(tester);
 
       expect(injected, 'missing'); // 修正前：殘留 'stale'
     });
@@ -178,13 +166,7 @@ void main() {
       expect(currentValue, 0);
 
       useStringVariant = true; // 模擬 hot reload 改了型別
-      // `AutomatedTestWidgetsFlutterBinding.reassembleApplication()` awaits
-      // `endOfFrame`, which only resolves once another frame is pumped. It
-      // must not be awaited directly here (it would deadlock); this mirrors
-      // the pattern Flutter's own test suite uses, e.g.
-      // `packages/flutter/test/widgets/shadow_test.dart`.
-      unawaited(tester.binding.reassembleApplication());
-      await tester.pump();
+      await simulateHotReload(tester);
 
       // 修正前：`0 as String?` 拋 CastError；修正後安全落回新初始值
       expect(currentValue, 'fresh');
@@ -210,8 +192,7 @@ void main() {
       );
 
       includeSecond = true; // 模擬 hot reload 在既有 refs 之後新增了一個 ref
-      unawaited(tester.binding.reassembleApplication());
-      await tester.pump();
+      await simulateHotReload(tester);
 
       // 缺鍵（新 index）不得被當成「存了 null」而覆蓋 initialValue
       expect(secondValue, isTrue);
@@ -234,8 +215,7 @@ void main() {
       );
 
       nullable.value = null;
-      unawaited(tester.binding.reassembleApplication());
-      await tester.pump();
+      await simulateHotReload(tester);
 
       expect(nullable.raw, isNull);
     });

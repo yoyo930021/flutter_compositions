@@ -1,8 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter/widgets.dart';
 import 'package:flutter_compositions/flutter_compositions.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'helpers/hot_reload_helpers.dart';
 
 void main() {
   testWidgets('preserves the same instance across hot reload',
@@ -26,8 +26,7 @@ void main() {
     final first = current;
     expect(created, hasLength(1));
 
-    unawaited(tester.binding.reassembleApplication());
-    await tester.pump();
+    await simulateHotReload(tester);
 
     expect(identical(current, first), isTrue); // 同一實例被保留
     expect(created, hasLength(1)); // createFn 不重跑
@@ -48,8 +47,7 @@ void main() {
     );
     expect((a, b), ('first', 42));
 
-    unawaited(tester.binding.reassembleApplication());
-    await tester.pump();
+    await simulateHotReload(tester);
     expect((a, b), ('first', 42)); // 位置對應恢復，型別不錯亂
   });
 

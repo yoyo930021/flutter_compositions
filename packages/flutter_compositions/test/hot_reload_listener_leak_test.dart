@@ -1,9 +1,9 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_compositions/flutter_compositions.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'helpers/hot_reload_helpers.dart';
 
 class _CountingNotifier extends ChangeNotifier {
   int listenerCount = 0;
@@ -36,17 +36,10 @@ void main() {
     );
     expect(notifier.listenerCount, 1);
 
-    // `AutomatedTestWidgetsFlutterBinding.reassembleApplication()` awaits
-    // `endOfFrame`, which only resolves once another frame is pumped. It
-    // must not be awaited directly here (it would deadlock); this mirrors
-    // the pattern Flutter's own test suite uses, e.g.
-    // `packages/flutter/test/widgets/shadow_test.dart`.
-    unawaited(tester.binding.reassembleApplication());
-    await tester.pump();
+    await simulateHotReload(tester);
     expect(notifier.listenerCount, 1); // 修正前：2
 
-    unawaited(tester.binding.reassembleApplication());
-    await tester.pump();
+    await simulateHotReload(tester);
     expect(notifier.listenerCount, 1); // 修正前：3
 
     await tester.pumpWidget(const SizedBox()); // unmount
