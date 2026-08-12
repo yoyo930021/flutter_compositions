@@ -149,8 +149,9 @@ void main() {
     // Note: Testing InheritedWidget updates requires careful setup
     // The main test above verifies the basic integration
 
-    testWidgets('useContextRef does not re-trigger for equal values',
-        (tester) async {
+    testWidgets('useContextRef does not re-trigger for equal values', (
+      tester,
+    ) async {
       var recomputes = 0;
 
       Widget app({required EdgeInsets padding, required double width}) =>

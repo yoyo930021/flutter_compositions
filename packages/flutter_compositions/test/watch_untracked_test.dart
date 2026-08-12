@@ -3,8 +3,9 @@ import 'package:flutter_compositions/flutter_compositions.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('watch callback reads are not tracked as dependencies',
-      (tester) async {
+  testWidgets('watch callback reads are not tracked as dependencies', (
+    tester,
+  ) async {
     late Ref<int> a;
     late Ref<int> b;
     var calls = 0;
@@ -32,8 +33,9 @@ void main() {
     expect(calls, 1);
   });
 
-  testWidgets('watch callback writing a ref it reads does not cascade',
-      (tester) async {
+  testWidgets('watch callback writing a ref it reads does not cascade', (
+    tester,
+  ) async {
     late Ref<int> trigger;
     late Ref<int> counter;
 

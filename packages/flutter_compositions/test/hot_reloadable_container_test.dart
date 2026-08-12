@@ -5,8 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'helpers/hot_reload_helpers.dart';
 
 void main() {
-  testWidgets('preserves the same instance across hot reload',
-      (tester) async {
+  testWidgets('preserves the same instance across hot reload', (tester) async {
     final created = <Object>[];
     late Object current;
 

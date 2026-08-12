@@ -5,8 +5,9 @@ import 'package:flutter_compositions/flutter_compositions.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('watch change during loading issues a new request',
-      (tester) async {
+  testWidgets('watch change during loading issues a new request', (
+    tester,
+  ) async {
     final completers = <int, Completer<String>>{};
     final requested = <int>[];
     late Ref<int> id;

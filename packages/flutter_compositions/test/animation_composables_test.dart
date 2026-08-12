@@ -179,8 +179,9 @@ void main() {
       expect(captured!.duration, const Duration(seconds: 1));
     });
 
-    testWidgets('unmounting while animation is running does not throw',
-        (tester) async {
+    testWidgets('unmounting while animation is running does not throw', (
+      tester,
+    ) async {
       // Characterization test: unmounting while the animation is still running
       // must not throw. Note: the pre-fix ordering (ticker disposed before the
       // controller) was also benign in current Flutter — Ticker.dispose()
@@ -201,7 +202,9 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 100));
 
-      await tester.pumpWidget(const SizedBox()); // unmount while animation is running
+      await tester.pumpWidget(
+        const SizedBox(),
+      ); // unmount while animation is running
       expect(tester.takeException(), isNull);
     });
   });

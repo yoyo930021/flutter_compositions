@@ -16,13 +16,13 @@ bool isCompositionWidgetSetup(MethodDeclaration node) {
 
   final element = classNode.declaredFragment?.element;
   if (element != null) {
-    return element.allSupertypes
-        .any((type) => type.element.name == 'CompositionWidget');
+    return element.allSupertypes.any(
+      (type) => type.element.name == 'CompositionWidget',
+    );
   }
 
   // Fallback: syntactic check on the direct superclass only.
-  return classNode.extendsClause?.superclass.name.lexeme ==
-      'CompositionWidget';
+  return classNode.extendsClause?.superclass.name.lexeme == 'CompositionWidget';
 }
 
 /// Collects every builder function returned from anywhere inside a setup()

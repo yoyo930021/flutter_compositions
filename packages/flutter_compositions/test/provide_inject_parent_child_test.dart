@@ -72,8 +72,9 @@ void main() {
       expect(find.text('Theme: dark, User: Alice'), findsOneWidget);
     });
 
-    testWidgets('provide(key, null) is distinguishable from missing provider',
-        (tester) async {
+    testWidgets('provide(key, null) is distinguishable from missing provider', (
+      tester,
+    ) async {
       final key = InjectionKey<String?>('nullable-key');
       String? injected = 'untouched';
 
@@ -95,8 +96,9 @@ void main() {
       expect(injected, isNull);
     });
 
-    testWidgets('a null provide shadows an ancestor non-null provide',
-        (tester) async {
+    testWidgets('a null provide shadows an ancestor non-null provide', (
+      tester,
+    ) async {
       final key = InjectionKey<String?>('shadow-key');
       String? injected = 'untouched';
 

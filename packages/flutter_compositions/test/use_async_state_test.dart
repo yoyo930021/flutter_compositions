@@ -122,8 +122,9 @@ void main() {
     expect(error.value, isA<StateError>()); // rethrow 前仍寫入 error ref
   });
 
-  testWidgets('resetOnExecute resets state; false keeps previous value',
-      (tester) async {
+  testWidgets('resetOnExecute resets state; false keeps previous value', (
+    tester,
+  ) async {
     final gate = <Completer<String>>[];
     late Ref<String> state;
     late Future<String?> Function() execute;
@@ -162,8 +163,9 @@ void main() {
     expect(state.value, 'second');
   });
 
-  testWidgets('resetOnExecute (default) resets state on new execution',
-      (tester) async {
+  testWidgets('resetOnExecute (default) resets state on new execution', (
+    tester,
+  ) async {
     final gate = <Completer<String>>[];
     late Ref<String> state;
     late Future<String?> Function() execute;

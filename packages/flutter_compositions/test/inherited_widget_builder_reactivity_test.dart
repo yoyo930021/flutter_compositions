@@ -19,8 +19,7 @@ class _ThemedText extends CompositionWidget {
 }
 
 void main() {
-  testWidgets(
-      'builder re-runs when an InheritedWidget dependency changes '
+  testWidgets('builder re-runs when an InheritedWidget dependency changes '
       '(setup must NOT re-run)', (tester) async {
     _ThemedText.setupRuns = 0;
 
@@ -43,23 +42,24 @@ void main() {
     expect(_ThemedText.setupRuns, 1);
   });
 
-  testWidgets('CompositionBuilder builder also reacts to InheritedWidget',
-      (tester) async {
+  testWidgets('CompositionBuilder builder also reacts to InheritedWidget', (
+    tester,
+  ) async {
     var setupRuns = 0;
 
     Widget app(Brightness brightness) => Theme(
-          data: ThemeData(brightness: brightness),
-          child: CompositionBuilder(
-            key: const ValueKey('cb'),
-            setup: () {
-              setupRuns++;
-              return (context) => Text(
-                    '${Theme.of(context).brightness}',
-                    textDirection: TextDirection.ltr,
-                  );
-            },
-          ),
-        );
+      data: ThemeData(brightness: brightness),
+      child: CompositionBuilder(
+        key: const ValueKey('cb'),
+        setup: () {
+          setupRuns++;
+          return (context) => Text(
+            '${Theme.of(context).brightness}',
+            textDirection: TextDirection.ltr,
+          );
+        },
+      ),
+    );
 
     await tester.pumpWidget(app(Brightness.light));
     expect(find.text('Brightness.light'), findsOneWidget);

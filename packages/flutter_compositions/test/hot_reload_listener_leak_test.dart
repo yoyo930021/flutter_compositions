@@ -22,8 +22,9 @@ class _CountingNotifier extends ChangeNotifier {
 }
 
 void main() {
-  testWidgets('hot reload does not accumulate manageListenable listeners',
-      (tester) async {
+  testWidgets('hot reload does not accumulate manageListenable listeners', (
+    tester,
+  ) async {
     final notifier = _CountingNotifier();
 
     await tester.pumpWidget(

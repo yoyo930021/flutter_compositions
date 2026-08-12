@@ -213,8 +213,9 @@ void main() {
       expect(capturedStates.length, greaterThanOrEqualTo(testStates.length));
     });
 
-    testWidgets('lifecycle updates still arrive after hot reload',
-        (tester) async {
+    testWidgets('lifecycle updates still arrive after hot reload', (
+      tester,
+    ) async {
       late Ref<AppLifecycleState> state;
 
       await tester.pumpWidget(
@@ -228,13 +229,11 @@ void main() {
 
       await simulateHotReload(tester);
 
-      tester.binding
-          .handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       await tester.pump();
       expect(state.value, AppLifecycleState.paused);
 
-      tester.binding
-          .handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pump();
       expect(state.value, AppLifecycleState.resumed);
     });

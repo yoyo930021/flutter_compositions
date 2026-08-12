@@ -76,31 +76,32 @@ void main() {
     });
 
     test(
-        'trigger() inside a reactive computation does not subscribe it '
-        'to the internal version signal (alien_signals 2.x re-entrance guard)',
-        () {
-      var runs = 0;
-      final custom = ReadonlyCustomRef<int>(
-        getter: (track) {
-          track();
-          return 0;
-        },
-      );
+      'trigger() inside a reactive computation does not subscribe it '
+      'to the internal version signal (alien_signals 2.x re-entrance guard)',
+      () {
+        var runs = 0;
+        final custom = ReadonlyCustomRef<int>(
+          getter: (track) {
+            track();
+            return 0;
+          },
+        );
 
-      // 此 computed「不讀 value」，只呼叫 trigger()
-      final c = computed(() {
-        runs++;
+        // 此 computed「不讀 value」，只呼叫 trigger()
+        final c = computed(() {
+          runs++;
+          custom.trigger();
+          return runs;
+        });
+
+        expect(c.value, 1);
+
+        // 若 trigger() 內部使用 tracked read（_version.value++ 而非 .raw+1），
+        // 上面的 computed 會意外訂閱 _version，這裡就會被重算而變成 2。
         custom.trigger();
-        return runs;
-      });
-
-      expect(c.value, 1);
-
-      // 若 trigger() 內部使用 tracked read（_version.value++ 而非 .raw+1），
-      // 上面的 computed 會意外訂閱 _version，這裡就會被重算而變成 2。
-      custom.trigger();
-      expect(c.value, 1);
-    });
+        expect(c.value, 1);
+      },
+    );
 
     test('wrapping a Listenable', () {
       final notifier = ValueNotifier<int>(0);

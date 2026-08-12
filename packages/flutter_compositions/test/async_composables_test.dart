@@ -296,8 +296,9 @@ void main() {
       expect(find.text('Count: 2'), findsOneWidget);
     });
 
-    testWidgets('useFuture starts the future during setup, not post-frame',
-        (tester) async {
+    testWidgets('useFuture starts the future during setup, not post-frame', (
+      tester,
+    ) async {
       var started = false;
 
       await tester.pumpWidget(
@@ -436,51 +437,52 @@ void main() {
     });
 
     testWidgets(
-        'allows new executions while a request is in flight (latest-wins)',
-        (tester) async {
-      var executionCount = 0;
-      final pendingExecutions = <Completer<void>>[];
+      'allows new executions while a request is in flight (latest-wins)',
+      (tester) async {
+        var executionCount = 0;
+        final pendingExecutions = <Completer<void>>[];
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: UseAsyncDataConcurrentHarness(
-            onExecute: () => executionCount++,
-            onExecutionStart: pendingExecutions.add,
+        await tester.pumpWidget(
+          MaterialApp(
+            home: UseAsyncDataConcurrentHarness(
+              onExecute: () => executionCount++,
+              onExecutionStart: pendingExecutions.add,
+            ),
           ),
-        ),
-      );
+        );
 
-      // Initial execution on mount
-      await tester.pump();
-      expect(executionCount, 1);
-      expect(pendingExecutions, hasLength(1));
+        // Initial execution on mount
+        await tester.pump();
+        expect(executionCount, 1);
+        expect(pendingExecutions, hasLength(1));
 
-      // Tap refresh multiple times rapidly while loading
-      await tester.tap(find.text('Refresh'));
-      await tester.tap(find.text('Refresh'));
-      await tester.pump();
+        // Tap refresh multiple times rapidly while loading
+        await tester.tap(find.text('Refresh'));
+        await tester.tap(find.text('Refresh'));
+        await tester.pump();
 
-      // Latest-wins: each tap starts a new request even while one is
-      // already in flight, instead of being silently dropped
-      expect(executionCount, 3);
-      expect(pendingExecutions, hasLength(3));
+        // Latest-wins: each tap starts a new request even while one is
+        // already in flight, instead of being silently dropped
+        expect(executionCount, 3);
+        expect(pendingExecutions, hasLength(3));
 
-      // Completing a stale (non-latest) execution has no effect on whether
-      // further taps start new requests
-      pendingExecutions.removeAt(0).complete();
-      await tester.pump();
+        // Completing a stale (non-latest) execution has no effect on whether
+        // further taps start new requests
+        pendingExecutions.removeAt(0).complete();
+        await tester.pump();
 
-      await tester.tap(find.text('Refresh'));
-      await tester.pump();
+        await tester.tap(find.text('Refresh'));
+        await tester.pump();
 
-      expect(executionCount, 4);
-      expect(pendingExecutions, hasLength(3));
+        expect(executionCount, 4);
+        expect(pendingExecutions, hasLength(3));
 
-      for (final completer in pendingExecutions) {
-        completer.complete();
-      }
-      await tester.pump();
-    });
+        for (final completer in pendingExecutions) {
+          completer.complete();
+        }
+        await tester.pump();
+      },
+    );
   });
 
   group('AsyncValue', () {
