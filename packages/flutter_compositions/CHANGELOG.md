@@ -14,6 +14,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `AsyncValue.isSettled` — true when the operation finished with data or error.
 - `useAsyncState` — VueUse-aligned async state composable returning `(state, isReady, isLoading, error, execute)` with latest-wins concurrency.
 
+### Changed
+
+- `useFuture` starts its future during setup instead of after the first frame, removing one frame of latency.
+- `useAppLifecycleState` registers its observer during setup, so lifecycle changes between setup and mount are no longer missed.
+- `widget()` now returns a cached `ComputedRef` on repeated calls within the same setup.
+- Added unit test coverage for `customRef` / `CustomRef` / `ReadonlyCustomRef`, including the alien_signals 2.x re-entrance guard in `trigger()`.
+- Added direct unit tests for `hotReloadableContainer` (identity preservation and position-based restore across hot reload).
+- Timing-based benchmarks are now tagged `benchmark` and excluded from the default test run; use `melos run benchmark` to run them.
+- Internal cleanup: removed dead code (`getCurrentBuilderState`, unused hot-reload type field), fixed corrupted doc-comment formatting in framework.dart, and removed unverifiable performance claims from doc comments.
+- Internal refactors: deduplicated rebuild scheduling closures, `manageChangeNotifier` now reuses `manageListenable`, and `ComputedBuilder` guards `markNeedsBuild` with a dirty check.
+
 ### Deprecated
 
 - `AsyncValue.hasData` — misleading name (also true on error); use `isSettled` or `isData` instead. Will be removed in 0.3.0.
@@ -35,17 +46,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `useAppLifecycleState` no longer accumulates duplicate `WidgetsBindingObserver`s on hot reload (same reassemble-cleanup mechanism as `manageListenable`).
 - Reading InheritedWidgets (`Theme.of(context)`, `MediaQuery.of(context)`, ...) directly in the builder function now correctly rebuilds when the inherited value changes. `setup()` still runs exactly once.
 - `useContextRef` (and `useMediaQuery`, `useMediaQueryInfo`, etc.) now compares values with `==` by default instead of `identical`, avoiding spurious triggers for equal value types like `Size`.
-
-### Changed
-
-- Added unit test coverage for `customRef` / `CustomRef` / `ReadonlyCustomRef`, including the alien_signals 2.x re-entrance guard in `trigger()`.
-- Added direct unit tests for `hotReloadableContainer` (identity preservation and position-based restore across hot reload).
-- Timing-based benchmarks are now tagged `benchmark` and excluded from the default test run; use `melos run benchmark` to run them.
-- `useFuture` starts its future during setup instead of after the first frame, removing one frame of latency.
-- `useAppLifecycleState` registers its observer during setup, so lifecycle changes between setup and mount are no longer missed.
-- Internal cleanup: removed dead code (`getCurrentBuilderState`, unused hot-reload type field), fixed corrupted doc-comment formatting in framework.dart, and removed unverifiable performance claims from doc comments.
-- `widget()` now returns a cached `ComputedRef` on repeated calls within the same setup.
-- Internal refactors: deduplicated rebuild scheduling closures, `manageChangeNotifier` now reuses `manageListenable`, and `ComputedBuilder` guards `markNeedsBuild` with a dirty check.
 
 ## [0.2.5] - 2026-07-19
 
