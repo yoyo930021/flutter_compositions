@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-08-12
+
 ### Changed
 
 - Extracted the shared "is this a CompositionWidget setup()" check into an internal utility used by all rules.

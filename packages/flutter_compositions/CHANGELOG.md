@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-08-12
+
 ### Added
 
 - `useStream` now accepts an optional `onError` callback; the old doc example that double-subscribed the stream (a `StateError` on single-subscription streams) is corrected.
