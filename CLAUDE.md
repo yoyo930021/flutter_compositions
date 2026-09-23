@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 儲存庫概覽
 
-Flutter Compositions 是一個 **Melos monorepo**，包含了受 Vue 3 Composition API 啟發的 Flutter 響應式框架。核心架構使用 **`alien_signals`** 實現細粒度響應式，並在 Flutter 的 `StatefulWidget` 之上構建了自定義 widget 系統。
+Flutter Compositions 是一個 **Melos monorepo**，包含了受 Vue 3 Composition API 啟發的 Flutter 響應式框架。核心架構使用 **`alien_signals`** 實現細粒度響應式，並在 Flutter 的 `StatelessWidget`（搭配自定義 `Element`）之上構建了自定義 widget 系統。
 
 ### 套件結構
 
@@ -82,8 +82,8 @@ fvm flutter run
    - `Computed` → `ComputedRef<T>`（衍生值）
    - `Effect` → `watch`/`watchEffect`（副作用）
 
-2. **`CompositionWidget`**（擴展 `StatefulWidget`）- Widget 生命週期整合
-   - `setup()` 在 `initState()` 中**執行一次**，回傳一個 builder 函數
+2. **`CompositionWidget`**（擴展 `StatelessWidget`，由自定義的 `_CompositionElement extends StatelessElement` 驅動）- Widget 生命週期整合
+   - `setup()` 在該 Element **第一次 `build()`** 時（透過 `_initialize()`）**執行一次**，回傳一個 builder 函數——而不是在 `initState()` 中
    - Builder 函數包裝在 `Effect` 中，當依賴項改變時重新執行
    - `_widgetSignal` 透過 `widget()` 擴展方法啟用響應式 props
    - `_SetupContext` 管理生命週期鉤子和 provide/inject
@@ -100,31 +100,32 @@ fvm flutter run
 
 **Setup 執行流程：**
 ```
-initState()
+_CompositionElement.build()（第一次呼叫時）
+  → _initialize()
+  → 創建 _widgetSignal（用於響應式 props）
   → 創建 _SetupContext
   → 設定 parent context（用於 provide/inject）
-  → 創建 _widgetSignal（用於響應式 props）
-  → 在 effectScope 中執行一次 setup()
+  → 在 effectScope 中執行一次 widget.setup()
   → 儲存回傳的 builder 函數
-  → 排程 onMounted 回呼在 post-frame 執行
+  → initializeRenderEffect()：建立 render effect 並立即執行一次 builder
+  → mount() 中已排程 onMounted 回呼在 post-frame 執行
 ```
 
 **響應式更新流程：**
 ```
 ref.value = newValue
-  → Signal 通知訂閱者
-  → Effects 在 microtask 中排隊（批次處理）
-  → Builder effect 重新執行
-  → 如果 widget tree 改變則呼叫 setState()
-  → Flutter 重建
+  → Signal 同步通知訂閱者（alien_signals 的 effect 不會排入 microtask 佇列，寫入當下就同步 flush）
+  → Builder effect 同步重新執行，更新 _setupContext.cachedWidget
+  → effect 呼叫 scheduleRebuild() → Element.markNeedsBuild()（沒有 setState 的開銷）
+  → Flutter 在下一個 build phase 呼叫 Element.build()，回傳已快取的 cachedWidget
 ```
 
 **Props 響應式：**
 ```
-didUpdateWidget(oldWidget)
-  → _widgetSignal.call(widget)
-  → 依賴的 computed 重新計算
-  → 如果使用了 props 則 builder 重新執行
+_CompositionElement.update(newWidget)
+  → _widgetSignal.set(newWidget)（在 super.update() 觸發同步 rebuild 之前設定，確保同一幀內生效）
+  → 依賴 widget() 的 computed 重新計算
+  → 如果 builder 使用了 props 則 render effect 同步重新執行
 ```
 
 ### Provide/Inject 系統
@@ -150,6 +151,7 @@ didUpdateWidget(oldWidget)
 - 註冊在 `_SetupContext._effectScope` 中
 - 在 `dispose()` 中自動釋放
 - `watch`、`watchEffect` 或 builder effects 不需要手動清理
+- **`onWatcherCleanup(callback)`** - 只能在 `watchEffect` 的 callback 內同步呼叫（不支援 `watch` callback、`await` 之後或直接在 `setup()` 中），於下一次重新執行前、或該 effect 停止／unmount 時執行清理（類似 Vue 3.5 的 `onWatcherCleanup()`），適合取消訂閱等副作用清理
 
 ## Custom Lints
 
@@ -218,20 +220,24 @@ Composables 是使用 composition APIs 並回傳響應式值的函數：
 
 ### 異步操作
 
-**異步資料的兩階段模式：**
+**異步資料的模式：**
 
 1. **`useFuture`** - 簡單的 future，帶有 `AsyncValue<T>` 狀態
-2. **`useAsyncData`** - 進階版，支援 watch 和手動刷新
+2. **`useAsyncData`** - 進階版，支援 watch 和手動刷新，回傳 `AsyncValue<T>` 狀態
+3. **`useAsyncState`** - 直接回傳已拆分好的 `state`/`isReady`/`isLoading`/`error`/`execute`，不需要拆解 `AsyncValue`（舊的拆解函式 `useAsyncValue()` 已標記為 deprecated，請改用 `useAsyncState`）
 
 ```dart
-// 當 watch 值改變時自動重新獲取
+// 當 watch 值改變時自動重新獲取，狀態為 AsyncValue<User>
 final (status, refresh) = useAsyncData<User, int>(
   (userId) => api.fetchUser(userId),
   watch: () => userId.value,
 );
 
-// 如需要可將 status 拆分為個別 refs
-final (data, error, loading, hasData) = useAsyncValue(status);
+// 若不需要 AsyncValue 的窮舉模式比對，可改用 useAsyncState 直接取得拆分好的 refs
+final (state, isReady, isLoading, error, execute) = useAsyncState(
+  () => api.fetchUser(userId.value),
+  User.empty(),
+);
 ```
 
 **`AsyncValue<T>`** 是一個密封類別，支援模式匹配：
