@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Documented that all 7 rules are registered as plugin warning rules and report at **info** severity by default (none of them set a `severity:` on their `LintCode`), and that raising a rule's severity requires the plugin's own `diagnostics:` map (e.g. `flutter_compositions_no_async_setup: error`) — `analyzer: errors:` does not affect plugin diagnostics.
 - Documented that `// ignore:` / `// ignore_for_file:` comments must include the `flutter_compositions_lints/` plugin name prefix before the rule name; the unprefixed form does not suppress the diagnostic.
 - Migrated `example/analysis_options.yaml` off the legacy `custom_lint` configuration to the `analysis_server_plugin` top-level `plugins:` form.
+- `RULES.md`: the recommended `controller_lifecycle` example now passes `controller.raw` instead of `controller.value`, consistent with `prefer_raw_controller`.
 
 ## [0.2.6] - 2026-08-12
 

@@ -142,7 +142,7 @@ Widget Function(BuildContext) setup() {
 @override
 Widget Function(BuildContext) setup() {
   final controller = useScrollController(); // Auto-disposed
-  return (context) => ListView(controller: controller.value);
+  return (context) => ListView(controller: controller.raw); // .raw avoids unnecessary rebuilds
 }
 ```
 
