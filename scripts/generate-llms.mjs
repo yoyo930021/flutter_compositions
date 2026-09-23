@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Regenerates docs/llms-full.txt from the markdown sources under docs/.
+// Regenerates docs/public/llms-full.txt from the markdown sources under docs/.
 //
 // Usage:
-//   node scripts/generate-llms.mjs          # rewrite docs/llms-full.txt
+//   node scripts/generate-llms.mjs          # rewrite docs/public/llms-full.txt
 //   node scripts/generate-llms.mjs --check  # exit 1 if the file is stale
 import { readFile, writeFile } from 'node:fs/promises';
 import { readdirSync } from 'node:fs';
@@ -33,17 +33,17 @@ for (const file of files) {
   out += `\n\n---\n# Source: ${rel}\n---\n\n${content.trim()}\n`;
 }
 
-const target = path.join(docsDir, 'llms-full.txt');
+const target = path.join(docsDir, 'public', 'llms-full.txt');
 
 if (process.argv.includes('--check')) {
   const current = await readFile(target, 'utf8').catch(() => '');
   if (current !== out) {
     console.error(
-      'docs/llms-full.txt is out of date. Run: node scripts/generate-llms.mjs',
+      'docs/public/llms-full.txt is out of date. Run: node scripts/generate-llms.mjs',
     );
     process.exit(1);
   }
-  console.log('docs/llms-full.txt is up to date.');
+  console.log('docs/public/llms-full.txt is up to date.');
 } else {
   await writeFile(target, out);
   console.log(`Wrote ${path.relative(root, target)} (${out.length} bytes)`);

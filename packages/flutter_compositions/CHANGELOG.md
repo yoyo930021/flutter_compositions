@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `llms.txt` and `llms-full.txt` returned 404 on the documentation site; they now live in `docs/public/` so VitePress publishes them.
+
 ## [0.2.6] - 2026-08-12
 
 ### Added
