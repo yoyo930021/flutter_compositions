@@ -24,13 +24,13 @@ import 'package:flutter_compositions/flutter_compositions.dart';
 void main() {
   group('useCounter', () {
     test('should start with initial value', () {
-      final (count, increment) = useCounter(initialValue: 5);
+      final (count, _, _) = useCounter(initialValue: 5);
 
       expect(count.value, 5);
     });
 
     test('should increment count', () {
-      final (count, increment) = useCounter(initialValue: 0);
+      final (count, increment, _) = useCounter(initialValue: 0);
 
       increment();
       expect(count.value, 1);
@@ -61,23 +61,30 @@ void main() {
 
 ### Testing Composables with Watch
 
-Test that watchers trigger correctly:
+`ref`, `watch`, and other composition APIs must be called within a `setup()` — use `CompositionBuilder` to provide that context in a test. Watch callbacks fire synchronously when the watched value changes, so no `Future.delayed` is needed:
 
 ```dart
-test('should call watch callback when value changes', () {
+testWidgets('should call watch callback when value changes', (tester) async {
   final values = <int>[];
-  final count = ref(0);
+  late Ref<int> count;
 
-  watch(() => count.value, (newValue, oldValue) {
-    values.add(newValue);
-  });
+  await tester.pumpWidget(
+    CompositionBuilder(
+      setup: () {
+        count = ref(0);
+
+        watch(() => count.value, (newValue, oldValue) {
+          values.add(newValue);
+        });
+
+        return (context) => const SizedBox();
+      },
+    ),
+  );
 
   count.value = 1;
   count.value = 2;
   count.value = 3;
-
-  // Wait for microtasks to complete
-  await Future.delayed(Duration.zero);
 
   expect(values, [1, 2, 3]);
 });
@@ -209,6 +216,8 @@ import 'package:mocktail/mocktail.dart';
 class MockAuthService extends Mock implements AuthService {}
 class MockApiService extends Mock implements ApiService {}
 
+const authServiceKey = InjectionKey<AuthService>('authService');
+
 testWidgets('LoginPage with mocked auth service', (tester) async {
   final mockAuth = MockAuthService();
 
@@ -219,7 +228,7 @@ testWidgets('LoginPage with mocked auth service', (tester) async {
   await tester.pumpWidget(
     CompositionBuilder(
       setup: () {
-        provide(mockAuth);
+        provide(authServiceKey, mockAuth);
 
         return (context) => MaterialApp(home: LoginPage());
       },
@@ -241,9 +250,11 @@ testWidgets('LoginPage with mocked auth service', (tester) async {
 
 ### Providing Mock Dependencies
 
-Inject mocks using `provide`:
+Inject mocks using `provide`, keyed by an `InjectionKey`:
 
 ```dart
+const userRepositoryKey = InjectionKey<UserRepository>('userRepository');
+
 testWidgets('Widget uses injected service', (tester) async {
   final mockUserRepo = MockUserRepository();
 
@@ -254,7 +265,7 @@ testWidgets('Widget uses injected service', (tester) async {
   await tester.pumpWidget(
     CompositionBuilder(
       setup: () {
-        provide<UserRepository>(mockUserRepo);
+        provide(userRepositoryKey, mockUserRepo);
 
         return (context) => MaterialApp(
           home: UserProfile(userId: '1'),
@@ -276,7 +287,7 @@ Use InjectionKeys for type-safe mocking:
 
 ```dart
 class UserRepositoryKey extends InjectionKey<UserRepository> {
-  const UserRepositoryKey();
+  const UserRepositoryKey() : super('userRepository');
 }
 
 const userRepositoryKey = UserRepositoryKey();
@@ -287,7 +298,7 @@ testWidgets('Widget uses keyed dependency', (tester) async {
   await tester.pumpWidget(
     CompositionBuilder(
       setup: () {
-        provide<UserRepository>(mockRepo, key: userRepositoryKey);
+        provide(userRepositoryKey, mockRepo);
 
         return (context) => MaterialApp(home: MyWidget());
       },

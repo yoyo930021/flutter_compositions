@@ -143,8 +143,10 @@ ReadonlyRef<T> useController<T extends ChangeNotifier>(
 /// ```dart
 /// @override
 /// Widget Function(BuildContext) setup() {
-///   final controller = useAnimationController(duration: Duration(seconds: 1));
-///   final (animation, animValue) = manageValueListenable(controller.value);
+///   final (controller, _) = useAnimationController(
+///     duration: Duration(seconds: 1),
+///   );
+///   final (animation, animValue) = manageValueListenable(controller);
 ///
 ///   return (context) => Opacity(
 ///     opacity: animValue.value,

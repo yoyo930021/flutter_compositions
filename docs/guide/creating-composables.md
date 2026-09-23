@@ -12,18 +12,20 @@ The main benefits of creating your own Composables are:
 - **Separation of Concerns**: Keep your `setup` methods clean and focused on composing different Composables, rather than implementing all the details.
 - **Testability**: Independent Composable functions are easier to unit test than large widgets.
 
-## Example: Creating `useOrientation`
+## Example: Creating `useScreenSize`
 
-Let's create a `useOrientation` Composable that returns a reactive `Ref` indicating the current device orientation (portrait or landscape).
+Let's create a `useScreenSize` Composable that returns reactive `Ref`s for the current screen size and device orientation.
 
-**1. Create a `use_media_query.dart` file**
+> **Note:** flutter_compositions already ships a built-in [`useMediaQueryInfo()`](./built-in-composables.md) that does exactly this — this section builds an equivalent function from scratch as a learning example. Also avoid naming your own composable `useMediaQuery`; that name collides with the built-in `useMediaQuery()`, which has a different signature (it returns a single `ReadonlyRef<MediaQueryData>`).
+
+**1. Create a `use_screen_size.dart` file**
 
 ```dart
 import 'package:flutter/widgets.dart';
 import 'package:flutter_compositions/flutter_compositions.dart';
 
 // A Composable is just a function that starts with `use`
-(Ref<Size>, Ref<Orientation>) useMediaQuery() {
+(Ref<Size>, Ref<Orientation>) useScreenSize() {
   // 1. Create refs to store reactive values
   final size = ref(Size.zero);
   final orientation = ref(Orientation.portrait);
@@ -53,10 +55,10 @@ ReadonlyRef<OverlayState> useOverlayState() {
 
 **2. Use It in Your Widget**
 
-Now, you can use `useMediaQuery` in your `setup` method just like any built-in Composable.
+Now, you can use `useScreenSize` in your `setup` method just like any built-in Composable.
 
 ```dart
-import '../en/guide/use_media_query.dart'; // Import the Composable you created
+import 'use_screen_size.dart'; // Import the Composable you created
 
 class ResponsiveWidget extends CompositionWidget {
   const ResponsiveWidget({super.key});
@@ -64,7 +66,7 @@ class ResponsiveWidget extends CompositionWidget {
   @override
   Widget Function(BuildContext) setup() {
     // Call it just like a built-in function
-    final (screenSize, orientation) = useMediaQuery();
+    final (screenSize, orientation) = useScreenSize();
 
     // Create computed properties based on screen info
     final isPortrait = computed(() => orientation.value == Orientation.portrait);

@@ -193,7 +193,7 @@ testWidgets('shows user profile', (tester) async {
 
 ## Common Anti-Patterns
 
-- **Omitting keys.** `provide(someService)` compiles, but you lose type safety and risk conflicts.
+- **Skipping `InjectionKey`.** `provide` requires an `InjectionKey<T>` (`provide<T>(InjectionKey<T> key, T value)`) — there is no key-less overload. Define a key even for a single service to keep call sites type-safe and to avoid clashes if another provider later uses the same type.
 - **Providing in deep widgets.** Prefer providing once (e.g., app shell) and injecting anywhere.
 - **Relying on globals.** Compose services through DI to keep widgets pure and testable.
 

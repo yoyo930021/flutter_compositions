@@ -723,7 +723,7 @@ final count = ref(0);
 final doubled = computed(() => count.value * 2);
 
 // Use composables for reusable logic
-final (controller, text) = useTextEditingController();
+final (controller, text, value) = useTextEditingController();
 
 // Use widget() for props
 final props = widget();

@@ -79,7 +79,7 @@ Widget Function(BuildContext) setup() {
 
       // This only rebuilds when count changes
       ComputedBuilder(
-        builder: (context) => Text('Count only: ${count.value}'),
+        builder: () => Text('Count only: ${count.value}'),
       ),
 
       // This never rebuilds (no reactive deps)

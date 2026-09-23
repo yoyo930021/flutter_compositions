@@ -174,7 +174,7 @@ To avoid type collisions and provide better developer experience, use `Injection
 ```dart
 // Define injection key
 class ThemeStateKey extends InjectionKey<ThemeState> {
-  const ThemeStateKey();
+  const ThemeStateKey() : super('theme_state');
 }
 
 const themeKey = ThemeStateKey();

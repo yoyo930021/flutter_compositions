@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `llms.txt` and `llms-full.txt` returned 404 on the documentation site; they now live in `docs/public/` so VitePress publishes them.
+- Corrected several non-compiling or outdated doc-comment examples (`InjectionKey` optional-injection default typed as non-nullable, `useAnimationController`/`manageValueListenable` examples calling `.value` on the returned record instead of destructuring it, a shared `useSingleTickerProvider()` reused across two `useAnimationController` calls, `useAsyncValue`'s example and summary missing the `loading`/`isSettled` fields) and fixed matching errors in the guide/testing docs (`InjectionKey` subclasses missing their `super(symbol)` call, `provide(value)` calls missing their `InjectionKey`, tuple-arity mismatches for `useCounter`/`useTextEditingController`, a non-widget-test using `await` with `watch()` outside `setup()`, `useStream`'s `initialData:` renamed to `initialValue:`, `ComputedBuilder.builder` taking a `BuildContext` parameter it doesn't accept, and a custom `useMediaQuery` example colliding with the built-in composable of the same name).
 
 ## [0.2.6] - 2026-08-12
 

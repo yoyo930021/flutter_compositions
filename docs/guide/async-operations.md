@@ -90,9 +90,9 @@ class UserCard extends CompositionWidget {
 class NotificationsPanel extends CompositionWidget {
   @override
   Widget Function(BuildContext) setup() {
-    final notifications = useStream<NotificationEvent>(
+    final notifications = useStream<NotificationEvent?>(
       notificationBus.events,
-      initialData: null,
+      initialValue: null,
     );
 
     final recent = computed(() {

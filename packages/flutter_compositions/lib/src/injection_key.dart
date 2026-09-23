@@ -64,7 +64,7 @@ import 'package:flutter/foundation.dart';
 /// ## Optional Injection
 ///
 /// ```dart
-/// final optionalKey = InjectionKey<String>('optional');
+/// final optionalKey = InjectionKey<String?>('optional');
 ///
 /// class ChildWidget extends CompositionWidget {
 ///   @override

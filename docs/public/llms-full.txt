@@ -1155,9 +1155,9 @@ class UserCard extends CompositionWidget {
 class NotificationsPanel extends CompositionWidget {
   @override
   Widget Function(BuildContext) setup() {
-    final notifications = useStream<NotificationEvent>(
+    final notifications = useStream<NotificationEvent?>(
       notificationBus.events,
-      initialData: null,
+      initialValue: null,
     );
 
     final recent = computed(() {
@@ -2269,7 +2269,7 @@ Widget Function(BuildContext) setup() {
 
       // This only rebuilds when count changes
       ComputedBuilder(
-        builder: (context) => Text('Count only: ${count.value}'),
+        builder: () => Text('Count only: ${count.value}'),
       ),
 
       // This never rebuilds (no reactive deps)
@@ -2340,18 +2340,20 @@ The main benefits of creating your own Composables are:
 - **Separation of Concerns**: Keep your `setup` methods clean and focused on composing different Composables, rather than implementing all the details.
 - **Testability**: Independent Composable functions are easier to unit test than large widgets.
 
-## Example: Creating `useOrientation`
+## Example: Creating `useScreenSize`
 
-Let's create a `useOrientation` Composable that returns a reactive `Ref` indicating the current device orientation (portrait or landscape).
+Let's create a `useScreenSize` Composable that returns reactive `Ref`s for the current screen size and device orientation.
 
-**1. Create a `use_media_query.dart` file**
+> **Note:** flutter_compositions already ships a built-in [`useMediaQueryInfo()`](./built-in-composables.md) that does exactly this — this section builds an equivalent function from scratch as a learning example. Also avoid naming your own composable `useMediaQuery`; that name collides with the built-in `useMediaQuery()`, which has a different signature (it returns a single `ReadonlyRef<MediaQueryData>`).
+
+**1. Create a `use_screen_size.dart` file**
 
 ```dart
 import 'package:flutter/widgets.dart';
 import 'package:flutter_compositions/flutter_compositions.dart';
 
 // A Composable is just a function that starts with `use`
-(Ref<Size>, Ref<Orientation>) useMediaQuery() {
+(Ref<Size>, Ref<Orientation>) useScreenSize() {
   // 1. Create refs to store reactive values
   final size = ref(Size.zero);
   final orientation = ref(Orientation.portrait);
@@ -2381,10 +2383,10 @@ ReadonlyRef<OverlayState> useOverlayState() {
 
 **2. Use It in Your Widget**
 
-Now, you can use `useMediaQuery` in your `setup` method just like any built-in Composable.
+Now, you can use `useScreenSize` in your `setup` method just like any built-in Composable.
 
 ```dart
-import '../en/guide/use_media_query.dart'; // Import the Composable you created
+import 'use_screen_size.dart'; // Import the Composable you created
 
 class ResponsiveWidget extends CompositionWidget {
   const ResponsiveWidget({super.key});
@@ -2392,7 +2394,7 @@ class ResponsiveWidget extends CompositionWidget {
   @override
   Widget Function(BuildContext) setup() {
     // Call it just like a built-in function
-    final (screenSize, orientation) = useMediaQuery();
+    final (screenSize, orientation) = useScreenSize();
 
     // Create computed properties based on screen info
     final isPortrait = computed(() => orientation.value == Orientation.portrait);
@@ -2721,7 +2723,7 @@ testWidgets('shows user profile', (tester) async {
 
 ## Common Anti-Patterns
 
-- **Omitting keys.** `provide(someService)` compiles, but you lose type safety and risk conflicts.
+- **Skipping `InjectionKey`.** `provide` requires an `InjectionKey<T>` (`provide<T>(InjectionKey<T> key, T value)`) — there is no key-less overload. Define a key even for a single service to keep call sites type-safe and to avoid clashes if another provider later uses the same type.
 - **Providing in deep widgets.** Prefer providing once (e.g., app shell) and injecting anywhere.
 - **Relying on globals.** Compose services through DI to keep widgets pure and testable.
 
@@ -4543,7 +4545,7 @@ final count = ref(0);
 final doubled = computed(() => count.value * 2);
 
 // Use composables for reusable logic
-final (controller, text) = useTextEditingController();
+final (controller, text, value) = useTextEditingController();
 
 // Use widget() for props
 final props = widget();
@@ -4594,7 +4596,7 @@ First, add `flutter_compositions` to your project's `pubspec.yaml` file.
 dependencies:
   flutter:
     sdk: flutter
-  flutter_compositions: ^0.1.0 # Please use the latest version
+  flutter_compositions: ^0.2.6 # Please use the latest version
 ```
 
 Then, run `flutter pub get` to install the package.
@@ -5684,7 +5686,7 @@ To avoid type collisions and provide better developer experience, use `Injection
 ```dart
 // Define injection key
 class ThemeStateKey extends InjectionKey<ThemeState> {
-  const ThemeStateKey();
+  const ThemeStateKey() : super('theme_state');
 }
 
 const themeKey = ThemeStateKey();
@@ -7190,13 +7192,13 @@ import 'package:flutter_compositions/flutter_compositions.dart';
 void main() {
   group('useCounter', () {
     test('should start with initial value', () {
-      final (count, increment) = useCounter(initialValue: 5);
+      final (count, _, _) = useCounter(initialValue: 5);
 
       expect(count.value, 5);
     });
 
     test('should increment count', () {
-      final (count, increment) = useCounter(initialValue: 0);
+      final (count, increment, _) = useCounter(initialValue: 0);
 
       increment();
       expect(count.value, 1);
@@ -7227,23 +7229,30 @@ void main() {
 
 ### Testing Composables with Watch
 
-Test that watchers trigger correctly:
+`ref`, `watch`, and other composition APIs must be called within a `setup()` — use `CompositionBuilder` to provide that context in a test. Watch callbacks fire synchronously when the watched value changes, so no `Future.delayed` is needed:
 
 ```dart
-test('should call watch callback when value changes', () {
+testWidgets('should call watch callback when value changes', (tester) async {
   final values = <int>[];
-  final count = ref(0);
+  late Ref<int> count;
 
-  watch(() => count.value, (newValue, oldValue) {
-    values.add(newValue);
-  });
+  await tester.pumpWidget(
+    CompositionBuilder(
+      setup: () {
+        count = ref(0);
+
+        watch(() => count.value, (newValue, oldValue) {
+          values.add(newValue);
+        });
+
+        return (context) => const SizedBox();
+      },
+    ),
+  );
 
   count.value = 1;
   count.value = 2;
   count.value = 3;
-
-  // Wait for microtasks to complete
-  await Future.delayed(Duration.zero);
 
   expect(values, [1, 2, 3]);
 });
@@ -7375,6 +7384,8 @@ import 'package:mocktail/mocktail.dart';
 class MockAuthService extends Mock implements AuthService {}
 class MockApiService extends Mock implements ApiService {}
 
+const authServiceKey = InjectionKey<AuthService>('authService');
+
 testWidgets('LoginPage with mocked auth service', (tester) async {
   final mockAuth = MockAuthService();
 
@@ -7385,7 +7396,7 @@ testWidgets('LoginPage with mocked auth service', (tester) async {
   await tester.pumpWidget(
     CompositionBuilder(
       setup: () {
-        provide(mockAuth);
+        provide(authServiceKey, mockAuth);
 
         return (context) => MaterialApp(home: LoginPage());
       },
@@ -7407,9 +7418,11 @@ testWidgets('LoginPage with mocked auth service', (tester) async {
 
 ### Providing Mock Dependencies
 
-Inject mocks using `provide`:
+Inject mocks using `provide`, keyed by an `InjectionKey`:
 
 ```dart
+const userRepositoryKey = InjectionKey<UserRepository>('userRepository');
+
 testWidgets('Widget uses injected service', (tester) async {
   final mockUserRepo = MockUserRepository();
 
@@ -7420,7 +7433,7 @@ testWidgets('Widget uses injected service', (tester) async {
   await tester.pumpWidget(
     CompositionBuilder(
       setup: () {
-        provide<UserRepository>(mockUserRepo);
+        provide(userRepositoryKey, mockUserRepo);
 
         return (context) => MaterialApp(
           home: UserProfile(userId: '1'),
@@ -7442,7 +7455,7 @@ Use InjectionKeys for type-safe mocking:
 
 ```dart
 class UserRepositoryKey extends InjectionKey<UserRepository> {
-  const UserRepositoryKey();
+  const UserRepositoryKey() : super('userRepository');
 }
 
 const userRepositoryKey = UserRepositoryKey();
@@ -7453,7 +7466,7 @@ testWidgets('Widget uses keyed dependency', (tester) async {
   await tester.pumpWidget(
     CompositionBuilder(
       setup: () {
-        provide<UserRepository>(mockRepo, key: userRepositoryKey);
+        provide(userRepositoryKey, mockRepo);
 
         return (context) => MaterialApp(home: MyWidget());
       },

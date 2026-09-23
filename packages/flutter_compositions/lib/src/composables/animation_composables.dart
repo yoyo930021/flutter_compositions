@@ -180,18 +180,22 @@ class SingleTickerProvider implements TickerProvider {
 /// ```
 ///
 /// Example - With external vsync:
+///
+/// A single-ticker provider can only drive one [AnimationController] at a
+/// time, so each controller needs its own [useSingleTickerProvider].
 /// ```dart
 /// @override
 /// Widget Function(BuildContext) setup() {
-///   final vsync = useSingleTickerProvider();
+///   final vsync1 = useSingleTickerProvider();
+///   final vsync2 = useSingleTickerProvider();
 ///
 ///   final (controller1, _) = useAnimationController(
-///     vsync: vsync,
+///     vsync: vsync1,
 ///     duration: const Duration(seconds: 1),
 ///   );
 ///
 ///   final (controller2, _) = useAnimationController(
-///     vsync: vsync,
+///     vsync: vsync2,
 ///     duration: const Duration(seconds: 2),
 ///   );
 ///
@@ -291,7 +295,7 @@ class SingleTickerProvider implements TickerProvider {
 /// ```dart
 /// @override
 /// Widget Function(BuildContext) setup() {
-///   final controller = useAnimationController(
+///   final (controller, _) = useAnimationController(
 ///     duration: const Duration(seconds: 1),
 ///   );
 ///
@@ -299,11 +303,11 @@ class SingleTickerProvider implements TickerProvider {
 ///     Tween<Offset>(
 ///       begin: const Offset(0, -1),
 ///       end: Offset.zero,
-///     ).animate(controller.value),
+///     ).animate(controller),
 ///   );
 ///
 ///   onMounted(() {
-///     controller.value.forward();
+///     controller.forward();
 ///   });
 ///
 ///   return (context) => SlideTransition(
@@ -317,13 +321,13 @@ class SingleTickerProvider implements TickerProvider {
 /// ```dart
 /// @override
 /// Widget Function(BuildContext) setup() {
-///   final controller = useAnimationController(
+///   final (controller, _) = useAnimationController(
 ///     duration: const Duration(milliseconds: 500),
 ///   );
 ///
 ///   final (curvedAnimation, animValue) = manageAnimation(
 ///     CurvedAnimation(
-///       parent: controller.value,
+///       parent: controller,
 ///       curve: Curves.elasticOut,
 ///     ),
 ///   );

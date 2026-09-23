@@ -603,14 +603,16 @@ useAsyncState<T>(
 /// Returns a tuple of:
 /// - `data`: Reactive reference to the result data (null if not available)
 /// - `error`: Reactive reference to the error (null if no error)
-/// - `status`: The original AsyncValue ref
+/// - `loading`: Reactive reference to whether the operation is in progress
+/// - `isSettled`: Reactive reference to whether the operation has completed
+///   (either with data or an error)
 ///
 /// Example:
 /// ```dart
 /// @override
 /// Widget Function(BuildContext) setup() {
 ///   final statusRef = useFuture(() => fetchUserData());
-///   final (data, error, status) = useAsyncValue(statusRef);
+///   final (data, error, loading, isSettled) = useAsyncValue(statusRef);
 ///
 ///   return (context) => Column(
 ///     children: [

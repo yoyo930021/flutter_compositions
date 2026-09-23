@@ -10,7 +10,7 @@ First, add `flutter_compositions` to your project's `pubspec.yaml` file.
 dependencies:
   flutter:
     sdk: flutter
-  flutter_compositions: ^0.1.0 # Please use the latest version
+  flutter_compositions: ^0.2.6 # Please use the latest version
 ```
 
 Then, run `flutter pub get` to install the package.
