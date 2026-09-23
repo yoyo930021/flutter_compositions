@@ -64,6 +64,7 @@ export 'src/framework.dart'
         onBuild,
         onMounted,
         onUnmounted,
+        onWatcherCleanup,
         provide,
         ref,
         untracked,

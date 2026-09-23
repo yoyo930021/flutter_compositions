@@ -1,7 +1,7 @@
 import 'package:alien_signals/alien_signals.dart' as signals;
 import 'package:alien_signals/preset.dart'
     as signals_preset
-    show getActiveSub, setActiveSub;
+    show EffectNode, getActiveSub, setActiveSub;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_compositions/src/composables/animation_composables.dart'
     show useSingleTickerProvider;

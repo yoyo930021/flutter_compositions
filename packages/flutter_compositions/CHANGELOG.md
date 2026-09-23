@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `onWatcherCleanup()` (same API as Vue 3.5) registers a cleanup from inside a `watchEffect()` callback. It runs before the effect re-runs and when the effect stops, whether through the returned stop function or on unmount.
+
+### Changed
+
+- The minimum `alien_signals` version is now `^2.3.1`. Effect cleanup support first shipped in the 2.3 line; the lockfile already resolves to 2.3.1.
+
 ### Fixed
 
 - `llms.txt` and `llms-full.txt` returned 404 on the documentation site; they now live in `docs/public/` so VitePress publishes them.

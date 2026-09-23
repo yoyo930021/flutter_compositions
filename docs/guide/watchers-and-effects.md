@@ -96,6 +96,25 @@ lastName.value = 'Smith';  // Prints: "Full name: Jane Smith"
 - **Syncing external systems**: push state changes to analytics, local storage, etc.
 - **Side effects without old values**: when you don't need to compare previous state
 
+### Cleaning up side effects
+
+When an effect starts something that must be undone (a subscription, a timer, an in-flight request), register the teardown with `onWatcherCleanup()` — the same API as Vue 3.5:
+
+```dart
+watchEffect(() {
+  final id = userId.value;
+  final sub = api.subscribe(id);
+  onWatcherCleanup(() => sub.cancel());
+});
+```
+
+The cleanup runs right before the effect re-runs because a dependency changed, and when the effect stops — through the stop function returned by `watchEffect()` or when the widget unmounts. Details:
+
+- You can register several cleanups per run; they run in registration order, each at most once.
+- Cleanups run untracked, so reading refs inside them adds no dependencies.
+- If a cleanup throws, the error goes to `FlutterError.reportError`, and the other cleanups and the next run still happen.
+- Call it synchronously inside a `watchEffect()` callback. It is not available in `setup()` directly, in `watch()` callbacks, or after an `await` (debug builds assert). For component-level teardown, use `onUnmounted()`.
+
 ## When to Use Which
 
 | Scenario | Recommended |

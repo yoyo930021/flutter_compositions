@@ -277,17 +277,25 @@ void Function() watch<T>(
   var isFirst = true;
 
   final effect = signals.effect(() {
-    final newValue = source();
-    if (isFirst) {
-      isFirst = false;
-      if (immediate) {
-        untracked(() => callback(newValue, null));
+    // A watch() created inside a running watchEffect must not let its
+    // source/callback register cleanups with that outer watchEffect.
+    final prevCleanups = _activeWatcherCleanups;
+    _activeWatcherCleanups = null;
+    try {
+      final newValue = source();
+      if (isFirst) {
+        isFirst = false;
+        if (immediate) {
+          untracked(() => callback(newValue, null));
+        }
+        previousValue = newValue;
+      } else {
+        final oldValue = previousValue;
+        untracked(() => callback(newValue, oldValue));
+        previousValue = newValue;
       }
-      previousValue = newValue;
-    } else {
-      final oldValue = previousValue;
-      untracked(() => callback(newValue, oldValue));
-      previousValue = newValue;
+    } finally {
+      _activeWatcherCleanups = prevCleanups;
     }
   });
 
@@ -316,6 +324,16 @@ void Function() watch<T>(
 ///
 /// // The effect will be automatically cleaned up when component unmounts
 /// ```
+///
+/// To undo a side effect (cancel a subscription, a timer, a request, ...)
+/// before the next run and when the effect stops, register a cleanup with
+/// [onWatcherCleanup] from inside [callback]:
+/// ```dart
+/// watchEffect(() {
+///   final sub = api.subscribe(userId.value);
+///   onWatcherCleanup(sub.cancel);
+/// });
+/// ```
 void Function() watchEffect(void Function() callback) {
   assert(
     getCurrentSetupContext() != null,
@@ -327,13 +345,103 @@ void Function() watchEffect(void Function() callback) {
     'signals.effect() directly and manually dispose it.',
   );
 
-  final effect = signals.effect(callback);
+  final effect = signals.effect<void Function()?>(() {
+    final cleanups = <void Function()>[];
+    final prevCleanups = _activeWatcherCleanups;
+    _activeWatcherCleanups = cleanups;
+    try {
+      callback();
+    } catch (_) {
+      // alien_signals only stores a cleanup that the effect *returns*. When
+      // the callback throws, attach the cleanups registered so far to the
+      // running effect node directly so they still run on the next re-run
+      // or when the effect stops.
+      final node = signals_preset.getActiveSub();
+      if (cleanups.isNotEmpty && node is signals_preset.EffectNode) {
+        node.cleanup = () => _runWatcherCleanups(cleanups);
+      }
+      rethrow;
+    } finally {
+      _activeWatcherCleanups = prevCleanups;
+    }
+    // alien_signals runs the returned cleanup (untracked, at most once)
+    // before the next run and when the effect is stopped — including when
+    // the owning effectScope is disposed on unmount.
+    return cleanups.isEmpty ? null : () => _runWatcherCleanups(cleanups);
+  });
 
   // Effect is automatically tracked by the active effectScope (if any)
   // No need to manually register
 
   // Return dispose function (in alien_signals 2.x, calling the effect stops it)
   return effect.call;
+}
+
+/// Cleanups registered by [onWatcherCleanup] for the innermost watchEffect
+/// whose callback is currently running synchronously, or `null` when no
+/// watchEffect callback is running.
+List<void Function()>? _activeWatcherCleanups;
+
+/// Registers [cleanup] for the currently running [watchEffect] callback,
+/// similar to Vue 3.5's `onWatcherCleanup()`.
+///
+/// The cleanup runs:
+/// - right before the effect re-runs because one of its dependencies
+///   changed, and
+/// - when the effect is stopped, either through the stop function returned
+///   by [watchEffect] or when the owning CompositionWidget /
+///   CompositionBuilder unmounts.
+///
+/// Each registered cleanup runs at most once. Multiple cleanups may be
+/// registered per run; they run in registration order. Cleanups run
+/// untracked, so reading refs inside them never adds dependencies. If a
+/// cleanup throws, the error is reported via [FlutterError.reportError] and
+/// the remaining cleanups (and the next run) still happen.
+///
+/// Must be called synchronously inside a [watchEffect] callback — not in
+/// setup() directly, not in a [watch] callback, and not after an `await`.
+/// Nested watchEffects register with the innermost running effect.
+///
+/// Example:
+/// ```dart
+/// watchEffect(() {
+///   final id = userId.value;
+///   final sub = api.subscribe(id);
+///   onWatcherCleanup(() => sub.cancel());
+/// });
+/// ```
+void onWatcherCleanup(void Function() cleanup) {
+  final cleanups = _activeWatcherCleanups;
+
+  assert(
+    cleanups != null,
+    'onWatcherCleanup() must be called synchronously inside a watchEffect() '
+    'callback.\n'
+    'It cannot be used directly in setup(), in a watch() callback, or after '
+    'an `await`. For component-level cleanup, use onUnmounted() instead.',
+  );
+
+  cleanups?.add(cleanup);
+}
+
+void _runWatcherCleanups(List<void Function()> cleanups) {
+  for (final cleanup in cleanups) {
+    try {
+      cleanup();
+    } on Object catch (error, stackTrace) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stackTrace,
+          library: 'flutter_compositions',
+          context: ErrorDescription(
+            'while running a watchEffect() cleanup registered with '
+            'onWatcherCleanup()',
+          ),
+        ),
+      );
+    }
+  }
 }
 
 /// Executes a function without tracking reactive dependencies.
