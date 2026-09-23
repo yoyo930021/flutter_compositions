@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Agent Skill `skills/flutter-compositions` for AI coding agents, installable with `npx skills add yoyo930021/flutter_compositions`.
 - `onWatcherCleanup()` (same API as Vue 3.5) registers a cleanup from inside a `watchEffect()` callback. It runs before the effect re-runs and when the effect stops, whether through the returned stop function or on unmount.
 
 ### Changed

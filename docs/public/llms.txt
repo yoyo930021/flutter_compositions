@@ -6,7 +6,7 @@
 
 ```yaml
 dependencies:
-  flutter_compositions: ^0.1.0
+  flutter_compositions: ^0.2.6
 ```
 
 ## Core Concept
@@ -82,6 +82,30 @@ watchEffect(() {
 });
 ```
 
+Register `onWatcherCleanup(() { ... })` from inside the callback to undo a side
+effect (cancel a subscription, timer, or request) before the next run and when
+the effect stops. `watchEffect`-only: not for `watch()` callbacks, not after an
+`await`, and not directly in `setup()` (use `onUnmounted()` there).
+
+```dart
+watchEffect(() {
+  final sub = api.subscribe(userId.value);
+  onWatcherCleanup(sub.cancel);
+});
+```
+
+### customRef / writableComputed
+Low-level primitives for advanced cases. `customRef` gives manual control over `track()`/`trigger()` (used internally to wrap `Listenable`s); `writableComputed` creates a computed value with both a `get` and a `set`.
+
+```dart
+final count = ref(0);
+final doubled = writableComputed<int>(
+  get: () => count.value * 2,
+  set: (value) => count.value = value ~/ 2,
+);
+doubled.value = 10; // sets count.value to 5
+```
+
 ## Widget Types
 
 | Widget | Use case |
@@ -103,8 +127,9 @@ CompositionBuilder(
 ### ComputedBuilder
 ```dart
 // Only rebuilds when count changes, not when name changes
+// Note: builder takes no BuildContext argument
 ComputedBuilder(
-  builder: (context) => Text('Count: ${count.value}'),
+  builder: () => Text('Count: ${count.value}'),
 )
 ```
 
@@ -186,7 +211,7 @@ class ProfilePage extends CompositionWidget {
 final scrollController = useScrollController();
 final pageController = usePageController(initialPage: 0);
 final focusNode = useFocusNode();
-final (textController, text, selection) = useTextEditingController(text: 'initial');
+final (textController, text, value) = useTextEditingController(text: 'initial');
 final (animController, animValue) = useAnimationController(duration: Duration(seconds: 1));
 ```
 
@@ -209,8 +234,14 @@ return (context) => switch (status.value) {
   AsyncIdle() => SizedBox.shrink(),
 };
 
-// Streams
-final latestEvent = useStream(eventBus.events, initialData: null);
+// Streams (onError is optional)
+final latestEvent = useStream(eventBus.events, initialValue: null);
+
+// Already-split state refs (VueUse-style); replaces the deprecated useAsyncValue
+final (state, isReady, isLoading, error, execute) = useAsyncState(
+  () => api.fetchUser(userId),
+  User.empty(), // initial state
+);
 ```
 
 ### InheritedWidget access
@@ -278,24 +309,23 @@ final (count, increment) = useCounter(initialValue: 10);
 
 ## Lint Rules
 
-Add `flutter_compositions_lints` for enforcement:
+Add `flutter_compositions_lints` for enforcement. All 7 rules are registered as plugin "warning rules" (enabled by default once the plugin is configured):
 
-| Rule | Severity | Description |
-|------|----------|-------------|
-| `ensure_reactive_props` | Warning | Access props via `widget()` |
-| `no_async_setup` | Error | Prevent async setup methods |
-| `controller_lifecycle` | Warning | Ensure controller disposal |
-| `shallow_reactivity` | Warning | Warn about shallow reactivity |
-| `no_conditional_composition` | Error | Prevent conditional composition APIs |
-| `no_logic_in_builder` | Warning | No logic in builder except props destructuring |
-| `prefer_raw_controller` | Warning | Use `.raw` instead of `.value` for controllers in builders |
+| Rule | Description |
+|------|-------------|
+| `ensure_reactive_props` | Access props via `widget()` |
+| `no_async_setup` | Prevent async setup methods |
+| `controller_lifecycle` | Ensure controller disposal |
+| `shallow_reactivity` | Warn about shallow reactivity |
+| `no_conditional_composition` | Prevent conditional composition APIs |
+| `no_logic_in_builder` | No logic in builder except props destructuring |
+| `prefer_raw_controller` | Use `.raw` instead of `.value` for controllers in builders |
 
 Configuration in `analysis_options.yaml`:
 
 ```yaml
 plugins:
-  flutter_compositions_lints:
-    path: .
+  flutter_compositions_lints: ^0.2.6
 ```
 
 ## Full Documentation

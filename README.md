@@ -110,6 +110,14 @@ This project provides [llms.txt](https://yoyo930021.github.io/flutter_compositio
 - **`llms.txt`** — A concise guide with core concepts, API patterns, and best practices
 - **`llms-full.txt`** — Complete documentation content for in-depth reference
 
+### Agent Skills
+
+An [Agent Skill](https://agentskills.io/) is available in [`skills/flutter-compositions`](https://github.com/yoyo930021/flutter_compositions/tree/main/skills/flutter-compositions). It teaches coding agents (Claude Code, Codex, Cursor, and others) the rules of `setup()`, the reactive primitives, built-in composables, and common pitfalls. Install it with:
+
+```bash
+npx skills add yoyo930021/flutter_compositions
+```
+
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
