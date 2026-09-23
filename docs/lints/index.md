@@ -10,18 +10,19 @@ Add to your `pubspec.yaml`:
 
 ```yaml
 dev_dependencies:
-  flutter_compositions_lints: ^0.1.0
+  flutter_compositions_lints: ^0.2.6
 ```
 
-Create or update `analysis_options.yaml`:
+Create or update `analysis_options.yaml`, enabling the plugin in the top-level `plugins:` section:
 
 ```yaml
 plugins:
-  flutter_compositions_lints:
-    path: .
+  flutter_compositions_lints: ^0.2.6
 ```
 
 Lints are automatically surfaced by the Dart analysis server in your IDE.
+
+All 7 rules are registered as warning rules, so they are enabled by default and report at **info** severity. To raise a rule's severity, use the plugin's `diagnostics:` map (see [Configuring Rules](#configuring-rules) below); `analyzer: errors:` does **not** affect plugin diagnostics.
 
 ## All Lint Rules
 
@@ -31,7 +32,7 @@ Rules that ensure proper reactive state management.
 
 #### `flutter_compositions_ensure_reactive_props`
 
-**Severity:** Warning
+**Severity:** Info (default)
 
 Ensures that widget properties are accessed through `widget()` in the `setup()` method to maintain reactivity.
 
@@ -62,7 +63,7 @@ Rules that manage component lifecycle and resource cleanup.
 
 #### `flutter_compositions_no_async_setup`
 
-**Severity:** Error
+**Severity:** Info (default)
 
 Prevents `setup()` methods from being async. The setup function must synchronously return a builder function.
 
@@ -89,7 +90,7 @@ Widget Function(BuildContext) setup() {
 
 #### `flutter_compositions_controller_lifecycle`
 
-**Severity:** Warning
+**Severity:** Info (default)
 
 Ensures Flutter controllers are properly disposed using either `use*` helper functions or manual disposal in `onUnmounted()`.
 
@@ -130,7 +131,7 @@ Widget Function(BuildContext) setup() {
 
 #### `flutter_compositions_no_conditional_composition`
 
-**Severity:** Error
+**Severity:** Info (default)
 
 Ensures composition API calls are not placed inside conditionals or loops. Similar to React Hooks rules.
 
@@ -174,7 +175,7 @@ General best practice rules for clean code.
 
 #### `flutter_compositions_shallow_reactivity`
 
-**Severity:** Warning
+**Severity:** Info (default)
 
 Warns about shallow reactivity limitations. Direct mutations of object properties or array elements won't trigger reactive updates.
 
@@ -192,7 +193,7 @@ user.value = User(name: 'Jane');
 
 #### `flutter_compositions_no_logic_in_builder`
 
-**Severity:** Warning
+**Severity:** Info (default)
 
 Prevents logic inside the builder function. Only props destructuring and return statements are allowed.
 
@@ -212,7 +213,7 @@ return (context) => ListView(children: filtered.value.map(ItemTile.new).toList()
 
 #### `flutter_compositions_prefer_raw_controller`
 
-**Severity:** Warning
+**Severity:** Info (default)
 
 Suggests using `.raw` instead of `.value` for controller refs in builder widget parameters to avoid unnecessary reactive tracking.
 
@@ -230,25 +231,40 @@ return (context) => ListView(controller: scrollController.raw);
 
 ## Configuring Rules
 
+### Raise a Rule's Severity
+
+All rules report at **info** severity by default. Raise a rule's severity (e.g. to `warning` or `error`) via the plugin's `diagnostics:` map, keyed by the rule name without the `flutter_compositions_lints/` plugin prefix. `analyzer: errors:` does **not** affect plugin diagnostics.
+
+```yaml
+plugins:
+  flutter_compositions_lints:
+    version: ^0.2.6
+    diagnostics:
+      flutter_compositions_no_async_setup: error
+      flutter_compositions_no_conditional_composition: error
+```
+
 ### Disable Rules in Code
+
+Ignore comments must include the `flutter_compositions_lints/` plugin prefix before the rule name.
 
 #### Per File
 
 ```dart
-// ignore_for_file: flutter_compositions_ensure_reactive_props
+// ignore_for_file: flutter_compositions_lints/flutter_compositions_ensure_reactive_props
 ```
 
 #### Per Line
 
 ```dart
-// ignore: flutter_compositions_ensure_reactive_props
+// ignore: flutter_compositions_lints/flutter_compositions_ensure_reactive_props
 final name = this.name;
 ```
 
 #### Per Block
 
 ```dart
-// ignore: flutter_compositions_controller_lifecycle
+// ignore: flutter_compositions_lints/flutter_compositions_controller_lifecycle
 final controller = ScrollController();
 ```
 
@@ -264,15 +280,17 @@ Lints appear in the Problems panel automatically via the Dart analysis server.
 
 ## Rule Summary Table
 
+All rules report at **info** severity by default (configurable via the plugin's `diagnostics:` map, see [Configuring Rules](#configuring-rules)).
+
 | Rule | Severity | Category | Auto-Fix | Description |
 |------|----------|----------|----------|-------------|
-| [ensure_reactive_props](./rules.md#flutter_compositions_ensure_reactive_props) | Warning | Reactivity | No | Access props via `widget()` |
-| [no_async_setup](./rules.md#flutter_compositions_no_async_setup) | Error | Lifecycle | No | Prevent async setup methods |
-| [controller_lifecycle](./rules.md#flutter_compositions_controller_lifecycle) | Warning | Lifecycle | No | Ensure controller disposal |
-| [no_conditional_composition](./rules.md#flutter_compositions_no_conditional_composition) | Error | Lifecycle | No | Prevent conditional composition APIs |
-| [shallow_reactivity](./rules.md#flutter_compositions_shallow_reactivity) | Warning | Best Practices | No | Warn about shallow reactivity |
-| [no_logic_in_builder](./rules.md#flutter_compositions_no_logic_in_builder) | Warning | Best Practices | No | No logic in builder function |
-| [prefer_raw_controller](./rules.md#flutter_compositions_prefer_raw_controller) | Warning | Best Practices | No | Use `.raw` for controllers in builders |
+| [ensure_reactive_props](./rules.md#flutter_compositions_ensure_reactive_props) | Info (default) | Reactivity | No | Access props via `widget()` |
+| [no_async_setup](./rules.md#flutter_compositions_no_async_setup) | Info (default) | Lifecycle | No | Prevent async setup methods |
+| [controller_lifecycle](./rules.md#flutter_compositions_controller_lifecycle) | Info (default) | Lifecycle | No | Ensure controller disposal |
+| [no_conditional_composition](./rules.md#flutter_compositions_no_conditional_composition) | Info (default) | Lifecycle | No | Prevent conditional composition APIs |
+| [shallow_reactivity](./rules.md#flutter_compositions_shallow_reactivity) | Info (default) | Best Practices | No | Warn about shallow reactivity |
+| [no_logic_in_builder](./rules.md#flutter_compositions_no_logic_in_builder) | Info (default) | Best Practices | No | No logic in builder function |
+| [prefer_raw_controller](./rules.md#flutter_compositions_prefer_raw_controller) | Info (default) | Best Practices | No | Use `.raw` for controllers in builders |
 
 ## Common Patterns
 
@@ -340,7 +358,7 @@ Use `InjectionKey` for type-safe dependency injection:
 
 ```dart
 class ThemeServiceKey extends InjectionKey<ThemeService> {
-  const ThemeServiceKey();
+  const ThemeServiceKey() : super('theme_service');
 }
 
 const themeServiceKey = ThemeServiceKey();
@@ -398,14 +416,16 @@ Found a false positive or have suggestions for new rules?
 
 ## Quick Reference
 
-### Must-follow Rules (Errors)
+All rules report at **info** severity by default. The rules below are grouped by how much they matter — consider raising the "correctness" group to `error` via the `diagnostics:` map (see [Configuring Rules](#configuring-rules)).
+
+### Correctness Rules
 
 These rules prevent bugs and should never be disabled:
 
 - `flutter_compositions_no_async_setup` - Setup must be synchronous
 - `flutter_compositions_no_conditional_composition` - Composition APIs must be called unconditionally
 
-### Recommended Rules (Warnings)
+### Best-Practice Rules
 
 These rules enforce best practices:
 

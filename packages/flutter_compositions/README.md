@@ -31,10 +31,10 @@ Flutter Compositions brings Vue 3's Composition API patterns to Flutter, enablin
 
 ```yaml
 dependencies:
-  flutter_compositions: ^0.1.0
+  flutter_compositions: ^0.2.6
 
 dev_dependencies:
-  flutter_compositions_lints: ^0.1.0
+  flutter_compositions_lints: ^0.2.6
 ```
 
 ## Quick Start
@@ -289,9 +289,10 @@ Enable custom lints to enforce best practices:
 ```yaml
 # analysis_options.yaml
 plugins:
-  flutter_compositions_lints:
-    path: .
+  flutter_compositions_lints: ^0.2.6
 ```
+
+All rules are enabled by default and report at **info** severity; raise a rule's severity via the plugin's `diagnostics:` map (see the [lints README](../flutter_compositions_lints/README.md)).
 
 Available rules:
 - `flutter_compositions_ensure_reactive_props` - Ensure reactive prop access via `widget()`

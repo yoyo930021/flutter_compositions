@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Documentation examples for enabling the plugin used the legacy `path: .` form, which resolves against the *consuming* project and fails to load; corrected to the hosted `plugins:\n  flutter_compositions_lints: ^0.2.6` form (with the `version:`/`diagnostics:` map form documented for per-rule configuration).
+- Documented that all 7 rules are registered as plugin warning rules and report at **info** severity by default (none of them set a `severity:` on their `LintCode`), and that raising a rule's severity requires the plugin's own `diagnostics:` map (e.g. `flutter_compositions_no_async_setup: error`) — `analyzer: errors:` does not affect plugin diagnostics.
+- Documented that `// ignore:` / `// ignore_for_file:` comments must include the `flutter_compositions_lints/` plugin name prefix before the rule name; the unprefixed form does not suppress the diagnostic.
+- Migrated `example/analysis_options.yaml` off the legacy `custom_lint` configuration to the `analysis_server_plugin` top-level `plugins:` form.
+
 ## [0.2.6] - 2026-08-12
 
 ### Changed

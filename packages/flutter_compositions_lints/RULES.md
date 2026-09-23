@@ -15,7 +15,7 @@ Complete reference for all available lint rules.
 ### `flutter_compositions_ensure_reactive_props`
 
 **Category:** Reactivity
-**Severity:** Warning
+**Severity:** Info (default)
 **Auto-fixable:** No
 
 #### Description
@@ -64,7 +64,7 @@ class UserCard extends CompositionWidget {
 ### `flutter_compositions_no_async_setup`
 
 **Category:** Lifecycle
-**Severity:** Error
+**Severity:** Info (default)
 **Auto-fixable:** No
 
 #### Description
@@ -103,7 +103,7 @@ Widget Function(BuildContext) setup() {
 ### `flutter_compositions_controller_lifecycle`
 
 **Category:** Lifecycle
-**Severity:** Warning
+**Severity:** Info (default)
 **Auto-fixable:** No
 
 #### Description
@@ -159,7 +159,7 @@ Widget Function(BuildContext) setup() {
 ### `flutter_compositions_no_conditional_composition`
 
 **Category:** Lifecycle
-**Severity:** Error
+**Severity:** Info (default)
 **Auto-fixable:** No
 
 #### Description
@@ -223,7 +223,7 @@ Widget Function(BuildContext) setup() {
 ### `flutter_compositions_shallow_reactivity`
 
 **Category:** Best Practices
-**Severity:** Warning
+**Severity:** Info (default)
 **Auto-fixable:** No
 
 #### Description
@@ -290,28 +290,43 @@ Widget Function(BuildContext) setup() {
 
 ---
 
+## Severity
+
+All 7 rules are registered as warning rules, so they are enabled by default and report at **info** severity. To raise a rule's severity (e.g. to `warning` or `error`), configure it under the plugin's `diagnostics:` map in `analysis_options.yaml`, keyed by the rule name (without the `flutter_compositions_lints/` plugin prefix). Note that `analyzer: errors:` does **not** affect plugin diagnostics — only the plugin's own `diagnostics:` map does.
+
+```yaml
+plugins:
+  flutter_compositions_lints:
+    version: ^0.2.6
+    diagnostics:
+      flutter_compositions_no_async_setup: error
+      flutter_compositions_ensure_reactive_props: false
+```
+
 ## Disabling Rules
 
 ### Per-file
 
 ```dart
-// ignore_for_file: flutter_compositions_ensure_reactive_props
+// ignore_for_file: flutter_compositions_lints/flutter_compositions_ensure_reactive_props
 ```
 
 ### Per-line
 
 ```dart
-// ignore: flutter_compositions_ensure_reactive_props
+// ignore: flutter_compositions_lints/flutter_compositions_ensure_reactive_props
 final name = this.name;
 ```
 
 ### In analysis_options.yaml
 
 ```yaml
-custom_lint:
-  rules:
-    - flutter_compositions_ensure_reactive_props: false
-    - flutter_compositions_no_async_setup: true
+plugins:
+  flutter_compositions_lints:
+    version: ^0.2.6
+    diagnostics:
+      flutter_compositions_ensure_reactive_props: false
+      flutter_compositions_no_async_setup: true
 ```
 
 ---

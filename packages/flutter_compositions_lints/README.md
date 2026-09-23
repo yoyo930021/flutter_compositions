@@ -6,7 +6,7 @@ Custom lint rules for [Flutter Compositions](../flutter_compositions) to enforce
 
 ### 1. `flutter_compositions_ensure_reactive_props`
 
-**Severity:** Warning
+**Severity:** Info (default)
 
 Ensures widget properties are accessed through `widget()` in `setup()` to maintain reactivity.
 
@@ -31,7 +31,7 @@ Widget Function(BuildContext) setup() {
 
 ### 2. `flutter_compositions_no_async_setup`
 
-**Severity:** Error
+**Severity:** Info (default)
 
 Prevents async `setup()` methods. The setup method must synchronously return a builder function.
 
@@ -60,7 +60,7 @@ Widget Function(BuildContext) setup() {
 
 ### 3. `flutter_compositions_controller_lifecycle`
 
-**Severity:** Warning
+**Severity:** Info (default)
 
 Ensures Flutter controllers are properly disposed using `use*` helpers or explicit `onUnmounted()` calls.
 
@@ -90,7 +90,7 @@ Widget Function(BuildContext) setup() {
 
 ### 4. `flutter_compositions_shallow_reactivity`
 
-**Severity:** Warning
+**Severity:** Info (default)
 
 Warns about shallow reactivity limitations. Direct mutations won't trigger reactive updates.
 
@@ -124,13 +124,13 @@ Widget Function(BuildContext) setup() {
 
 ### 5. `flutter_compositions_no_conditional_composition`
 
-**Severity:** Error
+**Severity:** Info (default)
 
 Prevents composition API calls inside conditionals or loops (similar to React Hooks rules).
 
 ### 6. `flutter_compositions_no_logic_in_builder`
 
-**Severity:** Warning
+**Severity:** Info (default)
 
 Prevents logic inside the builder function returned by `setup()`. The builder should only build the widget tree. The only exception is props destructuring.
 
@@ -150,7 +150,7 @@ return (context) => ListView(children: filtered.value.map(ItemTile.new).toList()
 
 ### 7. `flutter_compositions_prefer_raw_controller`
 
-**Severity:** Warning
+**Severity:** Info (default)
 
 Suggests using `.raw` instead of `.value` when passing controller refs to widget parameters like `controller:` or `focusNode:` in the builder. Using `.raw` avoids unnecessary reactive tracking.
 
@@ -170,15 +170,33 @@ Add to your `pubspec.yaml`:
 
 ```yaml
 dev_dependencies:
-  flutter_compositions_lints: ^0.1.0
+  flutter_compositions_lints: ^0.2.6
 ```
 
-Configure in `analysis_options.yaml`:
+Configure in the top-level `plugins:` section of `analysis_options.yaml`:
+
+```yaml
+plugins:
+  flutter_compositions_lints: ^0.2.6
+```
+
+All 7 rules are registered as warning rules, so they are enabled by default and report at **info** severity. To raise a rule's severity (e.g. to `warning` or `error`), configure it under the plugin's `diagnostics:` map, keyed by the rule name (without the `flutter_compositions_lints/` plugin prefix):
 
 ```yaml
 plugins:
   flutter_compositions_lints:
-    path: .
+    version: ^0.2.6
+    diagnostics:
+      flutter_compositions_no_async_setup: error
+```
+
+Note that `analyzer: errors:` does **not** affect plugin diagnostics — only the plugin's own `diagnostics:` map does.
+
+To suppress a diagnostic, the `// ignore:` comment must include the plugin name prefix:
+
+```dart
+// ignore: flutter_compositions_lints/flutter_compositions_ensure_reactive_props
+// ignore_for_file: flutter_compositions_lints/flutter_compositions_ensure_reactive_props
 ```
 
 ## Contributing

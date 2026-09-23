@@ -255,15 +255,16 @@ lib/
 
 ```yaml
 dev_dependencies:
-  flutter_compositions_lints: ^0.1.0
+  flutter_compositions_lints: ^0.2.6
 ```
 
 ```yaml
 # analysis_options.yaml
 plugins:
-  flutter_compositions_lints:
-    path: .
+  flutter_compositions_lints: ^0.2.6
 ```
+
+All rules are enabled by default and report at **info** severity; raise a rule's severity via the plugin's `diagnostics:` map (see the [Lint guide](../lints/index.md#configuring-rules)).
 
 ## Testing Strategy
 

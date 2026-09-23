@@ -15,7 +15,7 @@ Complete reference for all available lint rules.
 ### `flutter_compositions_ensure_reactive_props`
 
 **Category:** Reactivity
-**Severity:** Warning
+**Severity:** Info (default; raise via the plugin's `diagnostics:` map)
 **Auto-fixable:** No
 
 #### Description
@@ -64,7 +64,7 @@ class UserCard extends CompositionWidget {
 ### `flutter_compositions_no_async_setup`
 
 **Category:** Lifecycle
-**Severity:** Error
+**Severity:** Info (default; raise via the plugin's `diagnostics:` map)
 **Auto-fixable:** No
 
 #### Description
@@ -103,7 +103,7 @@ Widget Function(BuildContext) setup() {
 ### `flutter_compositions_controller_lifecycle`
 
 **Category:** Lifecycle
-**Severity:** Warning
+**Severity:** Info (default; raise via the plugin's `diagnostics:` map)
 **Auto-fixable:** No
 
 #### Description
@@ -159,7 +159,7 @@ Widget Function(BuildContext) setup() {
 ### `flutter_compositions_no_conditional_composition`
 
 **Category:** Lifecycle
-**Severity:** Error
+**Severity:** Info (default; raise via the plugin's `diagnostics:` map)
 **Auto-fixable:** No
 
 #### Description
@@ -223,7 +223,7 @@ Widget Function(BuildContext) setup() {
 ### `flutter_compositions_shallow_reactivity`
 
 **Category:** Best Practices
-**Severity:** Warning
+**Severity:** Info (default; raise via the plugin's `diagnostics:` map)
 **Auto-fixable:** No
 
 #### Description
@@ -316,7 +316,7 @@ ref.value = []; // ✅
 ### `flutter_compositions_no_logic_in_builder`
 
 **Category:** Best Practices
-**Severity:** Warning
+**Severity:** Info (default; raise via the plugin's `diagnostics:` map)
 **Auto-fixable:** No
 
 #### Description
@@ -365,7 +365,7 @@ Widget Function(BuildContext) setup() {
 ### `flutter_compositions_prefer_raw_controller`
 
 **Category:** Best Practices
-**Severity:** Warning
+**Severity:** Info (default; raise via the plugin's `diagnostics:` map)
 **Auto-fixable:** No
 
 #### Description
@@ -404,18 +404,32 @@ Widget Function(BuildContext) setup() {
 
 ---
 
+## Configuring Severity
+
+All rules are registered as warning rules, so they are enabled by default and report at **info** severity. Raise a rule's severity via the plugin's `diagnostics:` map, keyed by the rule name without the `flutter_compositions_lints/` plugin prefix. `analyzer: errors:` does **not** affect plugin diagnostics.
+
+```yaml
+plugins:
+  flutter_compositions_lints:
+    version: ^0.2.6
+    diagnostics:
+      flutter_compositions_no_async_setup: error
+```
+
 ## Disabling Rules
+
+Ignore comments must include the `flutter_compositions_lints/` plugin prefix before the rule name.
 
 ### Per-file
 
 ```dart
-// ignore_for_file: flutter_compositions_ensure_reactive_props
+// ignore_for_file: flutter_compositions_lints/flutter_compositions_ensure_reactive_props
 ```
 
 ### Per-line
 
 ```dart
-// ignore: flutter_compositions_ensure_reactive_props
+// ignore: flutter_compositions_lints/flutter_compositions_ensure_reactive_props
 final name = this.name;
 ```
 
@@ -424,7 +438,9 @@ final name = this.name;
 ```yaml
 plugins:
   flutter_compositions_lints:
-    path: .
+    version: ^0.2.6
+    diagnostics:
+      flutter_compositions_ensure_reactive_props: false
 ```
 
 ---
