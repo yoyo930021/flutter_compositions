@@ -22,7 +22,7 @@ dependencies:
   flutter_compositions:
     path: ../
 
-  cupertino_icons: ^1.0.8
+  cupertino_icons: ^2.0.0
 
 dev_dependencies:
 
