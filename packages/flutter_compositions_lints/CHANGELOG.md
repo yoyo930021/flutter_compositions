@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.7] - 2026-12-14
+
 ### Fixed
 
 - Documentation examples for enabling the plugin used the legacy `path: .` form, which resolves against the *consuming* project and fails to load; corrected to the hosted `plugins:\n  flutter_compositions_lints: ^0.2.6` form (with the `version:`/`diagnostics:` map form documented for per-rule configuration).
