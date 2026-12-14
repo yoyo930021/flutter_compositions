@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The declared minimum Flutter version is now `>=3.38.0` (was `>=3.35.0`), matching the existing Dart `^3.10.0` constraint. Flutter 3.35 ships Dart 3.9, so it could never resolve this package; the effective floor is unchanged.
 - The minimum `alien_signals` version is now `^2.3.1`. Effect cleanup support first shipped in the 2.3 line; the lockfile already resolves to 2.3.1.
 
 ### Fixed

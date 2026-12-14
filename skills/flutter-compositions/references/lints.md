@@ -1,9 +1,8 @@
 # flutter_compositions_lints
 
 This is an `analysis_server_plugin` plugin. Analyzer plugins require Dart 3.10
-(Flutter 3.38) or later — note this is a higher floor than `flutter_compositions`
-itself, which only requires `flutter >=3.35.0`. Diagnostics appear in the IDE
-and in `dart analyze` / `flutter analyze`.
+(Flutter 3.38) or later, the same floor as `flutter_compositions` itself.
+Diagnostics appear in the IDE and in `dart analyze` / `flutter analyze`.
 
 ## Enable
 

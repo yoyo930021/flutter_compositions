@@ -8,7 +8,7 @@ resolution: workspace
 
 environment:
   sdk: ^3.10.0
-  flutter: ">=3.35.0"
+  flutter: ">=3.38.0"
 
 dependencies:
   alien_signals: ^2.3.1
