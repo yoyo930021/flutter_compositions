@@ -4,6 +4,9 @@ analyzer:
   exclude:
     - build/**
     - .dart_tool/**
+    # Standalone demo for consumers; its `plugins:` config is only valid
+    # outside a pub workspace and trips `plugins_in_inner_options` here.
+    - example/**
 
 linter:
   rules:
